@@ -63,7 +63,7 @@ export default defineConfig(({ command }) => {
       environment: "jsdom",
       setupFiles: "./src/test/setup.ts",
       css: true,
-      exclude: ["ritus/**", "node_modules/**", "dist/**", "dev-dist/**"],
+      exclude: ["node_modules/**", "dist/**", "dev-dist/**"],
     },
   };
 });
