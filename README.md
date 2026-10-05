@@ -110,7 +110,7 @@ pnpm run preview
 Run full CI checks locally:
 
 ```bash
-pnpm run ci
+pnpm run check
 ```
 
 ## Project structure
@@ -143,7 +143,7 @@ PRs are welcome.
 - Keep changes scoped and easy to review
 - Add or update tests when behavior changes
 - Preserve local-first behavior for core tracking
-- Run `pnpm run ci` before committing
+- Run `pnpm run check` before committing
 
 ## License
 
