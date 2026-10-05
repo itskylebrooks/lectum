@@ -1,48 +1,43 @@
-import BookDetailsModal from "@/shared/components/books/BookDetailsModal";
-import BookThumbnailCard from "@/shared/components/books/BookThumbnailCard";
+import BookDetailsModal from '@/shared/components/books/BookDetailsModal';
+import BookThumbnailCard from '@/shared/components/books/BookThumbnailCard';
 import DropdownSelect, {
   type DropdownSelectOption,
-} from "@/shared/components/inputs/DropdownSelect";
-import { useBookUiStore } from "@/shared/store/bookUi";
-import { useBookStore } from "@/shared/store/books";
-import type {
-  BookCategory,
-  BookFormat,
-  BookRating,
-  LibrarySort,
-} from "@/shared/types";
-import { selectFinishedBooks, sortFinishedBooks } from "@/shared/utils/stats";
-import { useMemo, useState } from "react";
+} from '@/shared/components/inputs/DropdownSelect';
+import { useBookUiStore } from '@/shared/store/bookUi';
+import { useBookStore } from '@/shared/store/books';
+import type { BookCategory, BookFormat, BookRating, LibrarySort } from '@/shared/types';
+import { selectFinishedBooks, sortFinishedBooks } from '@/shared/utils/stats';
+import { useMemo, useState } from 'react';
 
 const sortOptions: { value: LibrarySort; label: string }[] = [
-  { value: "finishedDesc", label: "Finished ↓" },
-  { value: "finishedAsc", label: "Finished ↑" },
-  { value: "title", label: "Title" },
-  { value: "author", label: "Author" },
-  { value: "publicationYearDesc", label: "Published ↓" },
-  { value: "publicationYearAsc", label: "Published ↑" },
+  { value: 'finishedDesc', label: 'Finished ↓' },
+  { value: 'finishedAsc', label: 'Finished ↑' },
+  { value: 'title', label: 'Title' },
+  { value: 'author', label: 'Author' },
+  { value: 'publicationYearDesc', label: 'Published ↓' },
+  { value: 'publicationYearAsc', label: 'Published ↑' },
 ];
 
-const ratingOptions: Array<DropdownSelectOption<BookRating | "all">> = [
-  { value: "all", label: "All ratings" },
-  { value: "loved", label: "Loved" },
-  { value: "liked", label: "Liked" },
-  { value: "mixed", label: "Mixed" },
-  { value: "disliked", label: "Disliked" },
-  { value: "abandoned", label: "Abandoned" },
+const ratingOptions: Array<DropdownSelectOption<BookRating | 'all'>> = [
+  { value: 'all', label: 'All ratings' },
+  { value: 'loved', label: 'Loved' },
+  { value: 'liked', label: 'Liked' },
+  { value: 'mixed', label: 'Mixed' },
+  { value: 'disliked', label: 'Disliked' },
+  { value: 'abandoned', label: 'Abandoned' },
 ];
 
-const formatOptions: Array<DropdownSelectOption<BookFormat | "all">> = [
-  { value: "all", label: "All formats" },
-  { value: "print", label: "Print" },
-  { value: "digital", label: "Digital" },
-  { value: "audiobook", label: "Audiobook" },
+const formatOptions: Array<DropdownSelectOption<BookFormat | 'all'>> = [
+  { value: 'all', label: 'All formats' },
+  { value: 'print', label: 'Print' },
+  { value: 'digital', label: 'Digital' },
+  { value: 'audiobook', label: 'Audiobook' },
 ];
 
-const categoryOptions: Array<DropdownSelectOption<BookCategory | "all">> = [
-  { value: "all", label: "All categories" },
-  { value: "fiction", label: "Fiction" },
-  { value: "non-fiction", label: "Non-fiction" },
+const categoryOptions: Array<DropdownSelectOption<BookCategory | 'all'>> = [
+  { value: 'all', label: 'All categories' },
+  { value: 'fiction', label: 'Fiction' },
+  { value: 'non-fiction', label: 'Non-fiction' },
 ];
 
 export default function LibraryPage() {
@@ -52,38 +47,31 @@ export default function LibraryPage() {
   const startBook = useBookStore((state) => state.startBook);
   const reopenBook = useBookStore((state) => state.reopenBook);
   const openDelete = useBookUiStore((state) => state.openDelete);
-  const [ratingFilter, setRatingFilter] = useState<BookRating | "all">("all");
-  const [formatFilter, setFormatFilter] = useState<BookFormat | "all">("all");
-  const [categoryFilter, setCategoryFilter] = useState<BookCategory | "all">(
-    "all",
-  );
-  const [sort, setSort] = useState<LibrarySort>("finishedDesc");
+  const [ratingFilter, setRatingFilter] = useState<BookRating | 'all'>('all');
+  const [formatFilter, setFormatFilter] = useState<BookFormat | 'all'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<BookCategory | 'all'>('all');
+  const [sort, setSort] = useState<LibrarySort>('finishedDesc');
   const [selectedBook, setSelectedBook] = useState<string | null>(null);
 
   const filteredBooks = useMemo(() => {
-    return sortFinishedBooks(selectFinishedBooks(books), sort).filter(
-      (book) => {
-        if (ratingFilter !== "all" && book.rating !== ratingFilter)
-          return false;
-        if (formatFilter !== "all" && book.format !== formatFilter)
-          return false;
-        if (categoryFilter !== "all" && book.category !== categoryFilter)
-          return false;
-        return true;
-      },
-    );
+    return sortFinishedBooks(selectFinishedBooks(books), sort).filter((book) => {
+      if (ratingFilter !== 'all' && book.rating !== ratingFilter) return false;
+      if (formatFilter !== 'all' && book.format !== formatFilter) return false;
+      if (categoryFilter !== 'all' && book.category !== categoryFilter) return false;
+      return true;
+    });
   }, [books, categoryFilter, formatFilter, ratingFilter, sort]);
   const activeFilterCount = [ratingFilter, formatFilter, categoryFilter].filter(
-    (value) => value !== "all",
+    (value) => value !== 'all',
   ).length;
 
   const selectedBookData = books.find((b) => b.id === selectedBook) ?? null;
 
   function resetFilters() {
-    setRatingFilter("all");
-    setFormatFilter("all");
-    setCategoryFilter("all");
-    setSort("finishedDesc");
+    setRatingFilter('all');
+    setFormatFilter('all');
+    setCategoryFilter('all');
+    setSort('finishedDesc');
   }
 
   return (

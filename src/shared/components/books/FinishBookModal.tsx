@@ -1,19 +1,15 @@
-import type {
-  BookFinishValues,
-  BookRating,
-  BookWithThumbnail,
-} from "@/shared/types";
-import BookBadge from "@/shared/components/books/BookBadge";
+import type { BookFinishValues, BookRating, BookWithThumbnail } from '@/shared/types';
+import BookBadge from '@/shared/components/books/BookBadge';
 import {
   getBookRatingFromIndex,
   getBookRatingIndex,
   RATING_META,
   RATING_ORDER,
-} from "@/shared/utils/bookPresentation";
-import { todayDateInputValue } from "@/shared/utils/date";
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+} from '@/shared/utils/bookPresentation';
+import { todayDateInputValue } from '@/shared/utils/date';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
 
 interface FinishBookModalProps {
   open: boolean;
@@ -22,14 +18,9 @@ interface FinishBookModalProps {
   onSave: (values: BookFinishValues) => Promise<void>;
 }
 
-export default function FinishBookModal({
-  open,
-  book,
-  onClose,
-  onSave,
-}: FinishBookModalProps) {
+export default function FinishBookModal({ open, book, onClose, onSave }: FinishBookModalProps) {
   const [dateFinished, setDateFinished] = useState(todayDateInputValue());
-  const [rating, setRating] = useState<BookRating>("liked");
+  const [rating, setRating] = useState<BookRating>('liked');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const selectedRating = RATING_META[rating];
@@ -39,7 +30,7 @@ export default function FinishBookModal({
     // Prop-driven modal lifecycle intentionally resets its internal form state.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDateFinished(book?.dateFinished ?? todayDateInputValue());
-    setRating(book?.rating ?? "liked");
+    setRating(book?.rating ?? 'liked');
     setSubmitting(false);
     setError(null);
   }, [book, open]);
@@ -52,7 +43,7 @@ export default function FinishBookModal({
       await onSave({ dateFinished, rating });
       onClose();
     } catch {
-      setError("Lectum could not save this completion. Please try again.");
+      setError('Lectum could not save this completion. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -74,10 +65,7 @@ export default function FinishBookModal({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2
-              id="finish-book-title"
-              className="text-2xl font-semibold text-strong"
-            >
+            <h2 id="finish-book-title" className="text-2xl font-semibold text-strong">
               Finish "{book.title}"
             </h2>
             <p className="mt-2 text-sm text-muted">
@@ -96,9 +84,7 @@ export default function FinishBookModal({
 
         <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
           <label className="block space-y-2">
-            <span className="text-sm font-medium text-strong">
-              Date finished
-            </span>
+            <span className="text-sm font-medium text-strong">Date finished</span>
             <input
               type="date"
               value={dateFinished}
@@ -111,9 +97,7 @@ export default function FinishBookModal({
             <p className="text-sm font-medium text-strong">Rating</p>
             <div className="rounded-[1.5rem] border border-subtle bg-surface p-4">
               <div className="flex items-center justify-between gap-3">
-                <BookBadge tone={selectedRating.tone}>
-                  {selectedRating.label}
-                </BookBadge>
+                <BookBadge tone={selectedRating.tone}>{selectedRating.label}</BookBadge>
                 <span className="text-xs uppercase tracking-[0.22em] text-soft">
                   {getBookRatingIndex(rating) + 1}/{RATING_ORDER.length}
                 </span>
@@ -127,12 +111,10 @@ export default function FinishBookModal({
                   step={1}
                   value={getBookRatingIndex(rating)}
                   onChange={(event) =>
-                    setRating(
-                      getBookRatingFromIndex(Number(event.target.value)),
-                    )
+                    setRating(getBookRatingFromIndex(Number(event.target.value)))
                   }
                   className="h-2 w-full cursor-pointer appearance-none rounded-full bg-progress-track"
-                  style={{ accentColor: "var(--color-accent)" }}
+                  style={{ accentColor: 'var(--color-accent)' }}
                   aria-label="Rating slider"
                 />
                 <div className="mt-3 grid grid-cols-5 gap-2 text-center">
@@ -142,8 +124,8 @@ export default function FinishBookModal({
                       type="button"
                       className={`rounded-xl px-2 py-2 text-[11px] transition ${
                         rating === value
-                          ? "bg-accent text-inverse"
-                          : "text-muted hover:bg-subtle hover:text-strong"
+                          ? 'bg-accent text-inverse'
+                          : 'text-muted hover:bg-subtle hover:text-strong'
                       }`}
                       onClick={() => setRating(value)}
                     >
@@ -153,9 +135,7 @@ export default function FinishBookModal({
                 </div>
               </div>
 
-              <p className="mt-4 text-sm text-muted">
-                {selectedRating.description}
-              </p>
+              <p className="mt-4 text-sm text-muted">{selectedRating.description}</p>
             </div>
           </div>
 
@@ -174,7 +154,7 @@ export default function FinishBookModal({
               disabled={submitting}
               className="rounded-2xl bg-accent px-4 py-3 text-sm font-medium text-inverse hover-accent-fade disabled:opacity-60"
             >
-              {submitting ? "Saving…" : "Save completion"}
+              {submitting ? 'Saving…' : 'Save completion'}
             </button>
           </div>
         </form>

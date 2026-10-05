@@ -286,7 +286,9 @@ export default function ImageCropModal({
             <h2 id="image-crop-title" className="mt-2 text-xl font-semibold text-strong">
               Adjust visible area
             </h2>
-            <p className="mt-1 text-sm text-muted">Drag the image and zoom in to choose the cover crop.</p>
+            <p className="mt-1 text-sm text-muted">
+              Drag the image and zoom in to choose the cover crop.
+            </p>
           </div>
           <button
             type="button"

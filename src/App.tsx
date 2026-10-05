@@ -1,18 +1,18 @@
-import Home from "@/features/home";
-import LibraryPage from "@/features/library";
-import StatsPage from "@/features/stats";
-import SyncPage from "@/features/sync";
-import { createPageMotion } from "@/shared/animations";
-import BookEditorModal from "@/shared/components/books/BookEditorModal";
-import FinishBookModal from "@/shared/components/books/FinishBookModal";
-import AppHeader from "@/shared/components/headers/AppHeader";
-import ConfirmModal from "@/shared/components/modals/ConfirmModal";
-import { useBookUiStore } from "@/shared/store/bookUi";
-import { useBookStore } from "@/shared/store/books";
-import type { TargetAndTransition, Transition } from "framer-motion";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import React, { useEffect } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import Home from '@/features/home';
+import LibraryPage from '@/features/library';
+import StatsPage from '@/features/stats';
+import SyncPage from '@/features/sync';
+import { createPageMotion } from '@/shared/animations';
+import BookEditorModal from '@/shared/components/books/BookEditorModal';
+import FinishBookModal from '@/shared/components/books/FinishBookModal';
+import AppHeader from '@/shared/components/headers/AppHeader';
+import ConfirmModal from '@/shared/components/modals/ConfirmModal';
+import { useBookUiStore } from '@/shared/store/bookUi';
+import { useBookStore } from '@/shared/store/books';
+import type { TargetAndTransition, Transition } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import React, { useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 type PageChildProps = { pageTransitioning?: boolean };
 
@@ -47,9 +47,7 @@ export default function App() {
   const books = useBookStore((state) => state.books);
   const libraryStatus = useBookStore((state) => state.status);
   const libraryError = useBookStore((state) => state.error);
-  const watchExternalChanges = useBookStore(
-    (state) => state.watchExternalChanges,
-  );
+  const watchExternalChanges = useBookStore((state) => state.watchExternalChanges);
   const saveBook = useBookStore((state) => state.saveBook);
   const finishBook = useBookStore((state) => state.finishBook);
   const deleteBook = useBookStore((state) => state.deleteBook);
@@ -69,12 +67,12 @@ export default function App() {
   useEffect(() => watchExternalChanges(), [watchExternalChanges]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    if (typeof window === 'undefined') return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [location.pathname]);
 
   const editingBook =
-    editorState.open && editorState.mode === "edit"
+    editorState.open && editorState.mode === 'edit'
       ? (books.find((book) => book.id === editorState.bookId) ?? null)
       : null;
   const finishingBook = finishBookId
@@ -88,7 +86,7 @@ export default function App() {
     <div className="mx-auto max-w-3xl px-4 pb-24 sm:pb-6">
       <AppHeader />
 
-      {libraryStatus === "error" && !books.length ? (
+      {libraryStatus === 'error' && !books.length ? (
         <section
           className="mb-4 rounded-2xl border border-danger bg-surface p-4 text-sm text-strong"
           role="alert"
@@ -171,9 +169,7 @@ export default function App() {
         onSave={(values) =>
           saveBook(
             values,
-            editorState.open && editorState.mode === "edit"
-              ? editorState.bookId
-              : undefined,
+            editorState.open && editorState.mode === 'edit' ? editorState.bookId : undefined,
           )
         }
       />
@@ -183,9 +179,7 @@ export default function App() {
         book={finishingBook}
         onClose={closeFinish}
         onSave={(values) =>
-          finishingBook
-            ? finishBook(finishingBook.id, values)
-            : Promise.resolve()
+          finishingBook ? finishBook(finishingBook.id, values) : Promise.resolve()
         }
       />
 
@@ -199,9 +193,7 @@ export default function App() {
         }}
         destructive
         title="Delete book?"
-        message={
-          deletingBook ? `Remove "${deletingBook.title}" from Lectum.` : ""
-        }
+        message={deletingBook ? `Remove "${deletingBook.title}" from Lectum.` : ''}
         confirmLabel="Delete"
       />
     </div>

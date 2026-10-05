@@ -1,8 +1,4 @@
-import type {
-  BookEditorValues,
-  BookFinishValues,
-  BookWithThumbnail,
-} from "@/shared/types";
+import type { BookEditorValues, BookFinishValues, BookWithThumbnail } from '@/shared/types';
 
 export interface BookDomainDependencies {
   createId: () => string;
@@ -11,7 +7,7 @@ export interface BookDomainDependencies {
 
 const defaultDependencies: BookDomainDependencies = {
   createId: () =>
-    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
       ? crypto.randomUUID()
       : `book:${Math.random().toString(36).slice(2, 10)}`,
   now: () => new Date(),
@@ -51,9 +47,7 @@ export function createBook(
     createdAt: timestamp,
     updatedAt: timestamp,
   };
-  return values.isReading
-    ? { ...fields, isReading: true }
-    : { ...fields, isReading: false };
+  return values.isReading ? { ...fields, isReading: true } : { ...fields, isReading: false };
 }
 
 export function updateBook(
@@ -79,9 +73,7 @@ export function updateBook(
       rating: existing.rating,
     };
   }
-  return values.isReading
-    ? { ...fields, isReading: true }
-    : { ...fields, isReading: false };
+  return values.isReading ? { ...fields, isReading: true } : { ...fields, isReading: false };
 }
 
 export function finishBook(
@@ -137,11 +129,7 @@ function monthRelativeDate(base: Date, monthOffset: number) {
   ).getUTCDate();
 
   return new Date(
-    Date.UTC(
-      monthStart.getUTCFullYear(),
-      monthStart.getUTCMonth(),
-      Math.min(day, maxDay),
-    ),
+    Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth(), Math.min(day, maxDay)),
   );
 }
 
@@ -152,77 +140,77 @@ export function createStarterBooks(now = new Date()): BookWithThumbnail[] {
 
   return [
     {
-      id: "starter-reading-the-stranger-max-frei",
-      title: "The Stranger",
-      author: "Max Frei",
+      id: 'starter-reading-the-stranger-max-frei',
+      title: 'The Stranger',
+      author: 'Max Frei',
       publicationYear: 1996,
-      format: "print",
-      category: "fiction",
+      format: 'print',
+      category: 'fiction',
       isReading: true,
       thumbnailDataUrl: null,
       createdAt,
       updatedAt: createdAt,
     },
     {
-      id: "starter-next-steve-jobs-walter-isaacson",
-      title: "Steve Jobs",
-      author: "Walter Isaacson",
+      id: 'starter-next-steve-jobs-walter-isaacson',
+      title: 'Steve Jobs',
+      author: 'Walter Isaacson',
       publicationYear: 2011,
-      format: "print",
-      category: "non-fiction",
+      format: 'print',
+      category: 'non-fiction',
       isReading: false,
       thumbnailDataUrl: null,
       createdAt,
       updatedAt: createdAt,
     },
     {
-      id: "starter-next-the-da-vinci-code-dan-brown",
-      title: "The Da Vinci Code",
-      author: "Dan Brown",
+      id: 'starter-next-the-da-vinci-code-dan-brown',
+      title: 'The Da Vinci Code',
+      author: 'Dan Brown',
       publicationYear: 2003,
-      format: "print",
-      category: "fiction",
+      format: 'print',
+      category: 'fiction',
       isReading: false,
       thumbnailDataUrl: null,
       createdAt,
       updatedAt: createdAt,
     },
     {
-      id: "starter-next-1984-george-orwell",
-      title: "1984",
-      author: "George Orwell",
+      id: 'starter-next-1984-george-orwell',
+      title: '1984',
+      author: 'George Orwell',
       publicationYear: 1949,
-      format: "print",
-      category: "fiction",
+      format: 'print',
+      category: 'fiction',
       isReading: false,
       thumbnailDataUrl: null,
       createdAt,
       updatedAt: createdAt,
     },
     {
-      id: "starter-finished-master-and-margarita-bulgakov",
-      title: "The Master and Margarita",
-      author: "Mikhail Bulgakov",
+      id: 'starter-finished-master-and-margarita-bulgakov',
+      title: 'The Master and Margarita',
+      author: 'Mikhail Bulgakov',
       publicationYear: 1966,
-      format: "print",
-      category: "fiction",
+      format: 'print',
+      category: 'fiction',
       isReading: false,
       dateFinished: thisMonthFinished,
-      rating: "loved",
+      rating: 'loved',
       thumbnailDataUrl: null,
       createdAt,
       updatedAt: createdAt,
     },
     {
-      id: "starter-finished-martin-eden-jack-london",
-      title: "Martin Eden",
-      author: "Jack London",
+      id: 'starter-finished-martin-eden-jack-london',
+      title: 'Martin Eden',
+      author: 'Jack London',
       publicationYear: 1908,
-      format: "print",
-      category: "fiction",
+      format: 'print',
+      category: 'fiction',
       isReading: false,
       dateFinished: lastMonthFinished,
-      rating: "liked",
+      rating: 'liked',
       thumbnailDataUrl: null,
       createdAt,
       updatedAt: createdAt,

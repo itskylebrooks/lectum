@@ -1,36 +1,33 @@
-import { defaultEase, useMotionPreferences } from "@/shared/animations";
-import ImageCropModal from "@/shared/components/books/ImageCropModal";
+import { defaultEase, useMotionPreferences } from '@/shared/animations';
+import ImageCropModal from '@/shared/components/books/ImageCropModal';
 import type {
   BookCategory,
   BookEditorValues,
   BookFormat,
   BookFormStatus,
   BookWithThumbnail,
-} from "@/shared/types";
-import {
-  formatBookCategoryLabel,
-  formatBookFormatLabel,
-} from "@/shared/utils/bookPresentation";
-import { AnimatePresence, motion } from "framer-motion";
-import { Upload, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+} from '@/shared/types';
+import { formatBookCategoryLabel, formatBookFormatLabel } from '@/shared/utils/bookPresentation';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Upload, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 interface BookEditorModalProps {
   open: boolean;
-  mode: "create" | "edit";
+  mode: 'create' | 'edit';
   book: BookWithThumbnail | null;
   initialStatus: BookFormStatus;
   onClose: () => void;
   onSave: (values: BookEditorValues) => Promise<void>;
 }
 
-const formats: BookFormat[] = ["print", "digital", "audiobook"];
-const categories: BookCategory[] = ["fiction", "non-fiction"];
+const formats: BookFormat[] = ['print', 'digital', 'audiobook'];
+const categories: BookCategory[] = ['fiction', 'non-fiction'];
 const MAX_THUMBNAIL_SOURCE_BYTES = 15 * 1024 * 1024;
 
-type LayerPhase = "enter" | "exit" | "idle";
-type LayerDir = "forward" | "back";
+type LayerPhase = 'enter' | 'exit' | 'idle';
+type LayerDir = 'forward' | 'back';
 interface StepLayer {
   key: number;
   idx: number;
@@ -42,8 +39,7 @@ function fileToDataUrl(file: File) {
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () =>
-      reject(reader.error ?? new Error("Failed to read image"));
+    reader.onerror = () => reject(reader.error ?? new Error('Failed to read image'));
     reader.readAsDataURL(file);
   });
 }
@@ -66,20 +62,18 @@ export default function BookEditorModal({
   const [entering, setEntering] = useState(false);
   const [step, setStep] = useState(1);
   const [renderedSteps, setRenderedSteps] = useState<StepLayer[]>([
-    { key: 0, idx: 1, phase: "idle", dir: "forward" },
+    { key: 0, idx: 1, phase: 'idle', dir: 'forward' },
   ]);
-  const [height, setHeight] = useState<number | "auto">("auto");
-  const [title, setTitle] = useState("");
-  const [author, setAuthor] = useState("");
-  const [publicationYear, setPublicationYear] = useState(
-    String(new Date().getFullYear()),
-  );
-  const [format, setFormat] = useState<BookFormat>("print");
-  const [category, setCategory] = useState<BookCategory>("fiction");
-  const [status, setStatus] = useState<BookFormStatus>("next");
+  const [height, setHeight] = useState<number | 'auto'>('auto');
+  const [title, setTitle] = useState('');
+  const [author, setAuthor] = useState('');
+  const [publicationYear, setPublicationYear] = useState(String(new Date().getFullYear()));
+  const [format, setFormat] = useState<BookFormat>('print');
+  const [category, setCategory] = useState<BookCategory>('fiction');
+  const [status, setStatus] = useState<BookFormStatus>('next');
   const [thumbnailDataUrl, setThumbnailDataUrl] = useState<string | null>(null);
   const [cropSource, setCropSource] = useState<string | null>(null);
-  const [cropMimeType, setCropMimeType] = useState("image/jpeg");
+  const [cropMimeType, setCropMimeType] = useState('image/jpeg');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const timeoutRef = useRef<number | null>(null);
@@ -113,20 +107,16 @@ export default function BookEditorModal({
       setEntering(true);
       setStep(1);
       stepKeyRef.current++;
-      setRenderedSteps([
-        { key: stepKeyRef.current, idx: 1, phase: "idle", dir: "forward" },
-      ]);
-      setTitle(book?.title ?? "");
-      setAuthor(book?.author ?? "");
-      setPublicationYear(
-        String(book?.publicationYear ?? new Date().getFullYear()),
-      );
-      setFormat(book?.format ?? "print");
-      setCategory(book?.category ?? "fiction");
-      setStatus(book?.isReading ? "reading" : initialStatus);
+      setRenderedSteps([{ key: stepKeyRef.current, idx: 1, phase: 'idle', dir: 'forward' }]);
+      setTitle(book?.title ?? '');
+      setAuthor(book?.author ?? '');
+      setPublicationYear(String(book?.publicationYear ?? new Date().getFullYear()));
+      setFormat(book?.format ?? 'print');
+      setCategory(book?.category ?? 'fiction');
+      setStatus(book?.isReading ? 'reading' : initialStatus);
       setThumbnailDataUrl(book?.thumbnailDataUrl ?? null);
       setCropSource(null);
-      setCropMimeType("image/jpeg");
+      setCropMimeType('image/jpeg');
       setSubmitting(false);
       setError(null);
       enterRaf.current = requestAnimationFrame(() => {
@@ -157,34 +147,32 @@ export default function BookEditorModal({
   useEffect(() => {
     if (!visible) return;
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previousOverflow;
     };
   }, [visible]);
 
-  const titleText = mode === "create" ? "Add Book" : "Edit Book";
+  const titleText = mode === 'create' ? 'Add Book' : 'Edit Book';
   const isFinishedBook = Boolean(book?.dateFinished);
 
-  async function handleThumbnailChange(
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) {
+  async function handleThumbnailChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
     if (file.size > MAX_THUMBNAIL_SOURCE_BYTES) {
-      setError("Choose an image smaller than 15 MB.");
-      event.target.value = "";
+      setError('Choose an image smaller than 15 MB.');
+      event.target.value = '';
       return;
     }
 
     try {
       const result = await fileToDataUrl(file);
       setCropSource(result);
-      setCropMimeType(file.type || "image/jpeg");
+      setCropMimeType(file.type || 'image/jpeg');
     } catch {
-      setError("Lectum could not read that image. Please choose another one.");
+      setError('Lectum could not read that image. Please choose another one.');
     } finally {
-      event.target.value = "";
+      event.target.value = '';
     }
   }
 
@@ -201,15 +189,11 @@ export default function BookEditorModal({
 
     const year = Number(publicationYear);
     if (!title.trim() || !author.trim()) {
-      setError("Title and author are required.");
+      setError('Title and author are required.');
       return;
     }
-    if (
-      !Number.isInteger(year) ||
-      year < 0 ||
-      year > new Date().getFullYear() + 2
-    ) {
-      setError("Enter a valid publication year.");
+    if (!Number.isInteger(year) || year < 0 || year > new Date().getFullYear() + 2) {
+      setError('Enter a valid publication year.');
       return;
     }
 
@@ -221,12 +205,12 @@ export default function BookEditorModal({
         publicationYear: year,
         format,
         category,
-        isReading: status === "reading",
+        isReading: status === 'reading',
         thumbnailDataUrl,
       });
       onClose();
     } catch {
-      setError("Lectum could not save this book. Please try again.");
+      setError('Lectum could not save this book. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -245,32 +229,26 @@ export default function BookEditorModal({
   useEffect(() => {
     if (!visible) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" || event.key === "Esc") beginClose();
+      if (event.key === 'Escape' || event.key === 'Esc') beginClose();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [beginClose, visible]);
 
   if (!visible) return null;
 
   const queueStep = (next: number) => {
     if (next === step) return;
-    const dir: LayerDir = next > step ? "forward" : "back";
+    const dir: LayerDir = next > step ? 'forward' : 'back';
     setStep(next);
-    setRenderedSteps((prev) =>
-      prev.map((layer) => ({ ...layer, phase: "exit", dir })),
-    );
+    setRenderedSteps((prev) => prev.map((layer) => ({ ...layer, phase: 'exit', dir })));
     if (stepAnimTimer.current) window.clearTimeout(stepAnimTimer.current);
     const EXIT_MS = 200;
     stepAnimTimer.current = window.setTimeout(() => {
       stepKeyRef.current++;
-      setRenderedSteps([
-        { key: stepKeyRef.current, idx: next, phase: "enter", dir },
-      ]);
+      setRenderedSteps([{ key: stepKeyRef.current, idx: next, phase: 'enter', dir }]);
       stepAnimTimer.current = window.setTimeout(() => {
-        setRenderedSteps((curr) =>
-          curr.filter((layer) => layer.phase === "enter"),
-        );
+        setRenderedSteps((curr) => curr.filter((layer) => layer.phase === 'enter'));
       }, 260);
     }, EXIT_MS);
   };
@@ -278,11 +256,11 @@ export default function BookEditorModal({
   return createPortal(
     <>
       <div
-        className={`fixed inset-0 z-[90] flex items-center justify-center p-4 transition-colors duration-200 ${closing || entering ? "bg-transparent" : "bg-overlay backdrop-blur-sm"}`}
+        className={`fixed inset-0 z-[90] flex items-center justify-center p-4 transition-colors duration-200 ${closing || entering ? 'bg-transparent' : 'bg-overlay backdrop-blur-sm'}`}
         onClick={beginClose}
       >
         <div
-          className={`max-h-[92vh] w-full max-w-[28rem] overflow-y-auto rounded-2xl border border-subtle bg-surface-elevated p-5 shadow-elevated ring-1 ring-black/5 dark:ring-neutral-700/5 transition-all duration-200 sm:p-6 ${closing || entering ? "opacity-0 scale-[0.95] -translate-y-1" : "opacity-100 scale-100 translate-y-0"}`}
+          className={`max-h-[92vh] w-full max-w-[28rem] overflow-y-auto rounded-2xl border border-subtle bg-surface-elevated p-5 shadow-elevated ring-1 ring-black/5 dark:ring-neutral-700/5 transition-all duration-200 sm:p-6 ${closing || entering ? 'opacity-0 scale-[0.95] -translate-y-1' : 'opacity-100 scale-100 translate-y-0'}`}
           onClick={(event) => event.stopPropagation()}
           role="dialog"
           aria-modal="true"
@@ -300,9 +278,7 @@ export default function BookEditorModal({
             >
               <X className="h-4 w-4" />
             </button>
-            <p className="text-[11px] tracking-wide uppercase text-muted">
-              {titleText}
-            </p>
+            <p className="text-[11px] tracking-wide uppercase text-muted">{titleText}</p>
           </div>
 
           <form className="mt-4 space-y-4" onSubmit={handleSubmit}>
@@ -310,37 +286,31 @@ export default function BookEditorModal({
               className="relative overflow-hidden"
               style={{
                 minHeight: 170,
-                height: typeof height === "number" ? `${height}px` : undefined,
-                transition: "height 200ms ease",
+                height: typeof height === 'number' ? `${height}px` : undefined,
+                transition: 'height 200ms ease',
               }}
             >
               {renderedSteps.map((layer) => {
-                let stateClass = "";
-                if (layer.phase === "enter") {
+                let stateClass = '';
+                if (layer.phase === 'enter') {
                   stateClass =
-                    layer.dir === "forward"
-                      ? "guide-step-enter-forward"
-                      : "guide-step-enter-back";
-                } else if (layer.phase === "exit") {
+                    layer.dir === 'forward' ? 'guide-step-enter-forward' : 'guide-step-enter-back';
+                } else if (layer.phase === 'exit') {
                   stateClass =
-                    layer.dir === "forward"
-                      ? "guide-step-exit-forward"
-                      : "guide-step-exit-back";
+                    layer.dir === 'forward' ? 'guide-step-exit-forward' : 'guide-step-exit-back';
                 }
                 const isCurrent = layer.idx === step;
                 return (
                   <div
                     key={layer.key}
                     className={`guide-step-layer ${stateClass}`}
-                    style={{ bottom: "auto" }}
+                    style={{ bottom: 'auto' }}
                     ref={isCurrent ? measureRef : undefined}
                   >
                     {layer.idx === 1 ? (
                       <div className="grid gap-3">
                         <label className="space-y-1">
-                          <span className="text-lg font-semibold text-strong">
-                            Title
-                          </span>
+                          <span className="text-lg font-semibold text-strong">Title</span>
                           <input
                             value={title}
                             onChange={(event) => setTitle(event.target.value)}
@@ -350,9 +320,7 @@ export default function BookEditorModal({
                         </label>
 
                         <label className="space-y-1">
-                          <span className="text-lg font-semibold text-strong">
-                            Author
-                          </span>
+                          <span className="text-lg font-semibold text-strong">Author</span>
                           <input
                             value={author}
                             onChange={(event) => setAuthor(event.target.value)}
@@ -371,9 +339,7 @@ export default function BookEditorModal({
                           </span>
                           <input
                             value={publicationYear}
-                            onChange={(event) =>
-                              setPublicationYear(event.target.value)
-                            }
+                            onChange={(event) => setPublicationYear(event.target.value)}
                             inputMode="numeric"
                             className="w-full rounded-xl border border-subtle bg-transparent px-3 py-2.5 text-sm text-strong outline-none ring-0 placeholder:text-muted focus:border-accent"
                             placeholder="1969"
@@ -381,9 +347,7 @@ export default function BookEditorModal({
                         </label>
 
                         <label className="space-y-1">
-                          <span className="text-lg font-semibold text-strong">
-                            Category
-                          </span>
+                          <span className="text-lg font-semibold text-strong">Category</span>
                           <div className="mt-1 grid w-full grid-cols-2 gap-2">
                             {categories.map((value) => (
                               <button
@@ -392,8 +356,8 @@ export default function BookEditorModal({
                                 onClick={() => setCategory(value)}
                                 className={`w-full rounded-xl border border-subtle px-3 py-2 text-sm transition-all duration-150 ease-in-out ${
                                   category === value
-                                    ? "bg-accent text-inverse shadow-elevated hover-accent-fade"
-                                    : "bg-surface-elevated text-muted hover-nonaccent"
+                                    ? 'bg-accent text-inverse shadow-elevated hover-accent-fade'
+                                    : 'bg-surface-elevated text-muted hover-nonaccent'
                                 }`}
                               >
                                 {formatBookCategoryLabel(value)}
@@ -408,43 +372,35 @@ export default function BookEditorModal({
                       <div className="grid gap-3">
                         {!isFinishedBook ? (
                           <div className="space-y-1">
-                            <p className="text-lg font-semibold text-strong">
-                              Status
-                            </p>
+                            <p className="text-lg font-semibold text-strong">Status</p>
                             <div className="grid w-full grid-cols-2 gap-2">
                               <button
                                 type="button"
-                                onClick={() => setStatus("reading")}
+                                onClick={() => setStatus('reading')}
                                 className={`rounded-xl border px-2.5 py-2 text-left transition ${
-                                  status === "reading"
-                                    ? "border-subtle bg-accent text-inverse shadow-elevated"
-                                    : "border-subtle bg-surface-elevated text-muted hover-nonaccent"
+                                  status === 'reading'
+                                    ? 'border-subtle bg-accent text-inverse shadow-elevated'
+                                    : 'border-subtle bg-surface-elevated text-muted hover-nonaccent'
                                 }`}
                               >
-                                <span className="block text-sm font-semibold">
-                                  Reading
-                                </span>
+                                <span className="block text-sm font-semibold">Reading</span>
                               </button>
                               <button
                                 type="button"
-                                onClick={() => setStatus("next")}
+                                onClick={() => setStatus('next')}
                                 className={`rounded-xl border px-2.5 py-2 text-left transition ${
-                                  status === "next"
-                                    ? "border-subtle bg-accent text-inverse shadow-elevated"
-                                    : "border-subtle bg-surface-elevated text-muted hover-nonaccent"
+                                  status === 'next'
+                                    ? 'border-subtle bg-accent text-inverse shadow-elevated'
+                                    : 'border-subtle bg-surface-elevated text-muted hover-nonaccent'
                                 }`}
                               >
-                                <span className="block text-sm font-semibold">
-                                  Next
-                                </span>
+                                <span className="block text-sm font-semibold">Next</span>
                               </button>
                             </div>
                           </div>
                         ) : (
                           <div className="space-y-1">
-                            <p className="text-lg font-semibold text-strong">
-                              Status
-                            </p>
+                            <p className="text-lg font-semibold text-strong">Status</p>
                             <div className="rounded-xl border border-subtle px-3 py-2.5 text-sm text-muted">
                               Finished books keep their current status.
                             </div>
@@ -452,9 +408,7 @@ export default function BookEditorModal({
                         )}
 
                         <label className="space-y-1">
-                          <span className="text-lg font-semibold text-strong">
-                            Format
-                          </span>
+                          <span className="text-lg font-semibold text-strong">Format</span>
                           <div className="mt-1 grid grid-cols-3 gap-2">
                             {formats.map((value) => (
                               <button
@@ -463,8 +417,8 @@ export default function BookEditorModal({
                                 onClick={() => setFormat(value)}
                                 className={`rounded-xl border border-subtle px-3 py-2 text-sm transition-all duration-150 ease-in-out ${
                                   format === value
-                                    ? "bg-accent text-inverse shadow-elevated hover-accent-fade"
-                                    : "bg-surface-elevated text-muted hover-nonaccent"
+                                    ? 'bg-accent text-inverse shadow-elevated hover-accent-fade'
+                                    : 'bg-surface-elevated text-muted hover-nonaccent'
                                 }`}
                               >
                                 {formatBookFormatLabel(value)}
@@ -477,9 +431,7 @@ export default function BookEditorModal({
 
                     {layer.idx === 4 ? (
                       <div className="space-y-2">
-                        <span className="block text-lg font-semibold text-strong">
-                          Thumbnail
-                        </span>
+                        <span className="block text-lg font-semibold text-strong">Thumbnail</span>
                         <input
                           ref={fileInputRef}
                           type="file"
@@ -488,7 +440,7 @@ export default function BookEditorModal({
                           onChange={handleThumbnailChange}
                         />
                         <div
-                          className={`grid gap-2 ${thumbnailDataUrl ? "grid-cols-3" : "grid-cols-1"}`}
+                          className={`grid gap-2 ${thumbnailDataUrl ? 'grid-cols-3' : 'grid-cols-1'}`}
                         >
                           <button
                             type="button"
@@ -496,7 +448,7 @@ export default function BookEditorModal({
                             onClick={() => fileInputRef.current?.click()}
                           >
                             <Upload className="h-4 w-4" />
-                            {thumbnailDataUrl ? "Replace" : "Choose"}
+                            {thumbnailDataUrl ? 'Replace' : 'Choose'}
                           </button>
                           {thumbnailDataUrl ? (
                             <button
@@ -504,7 +456,7 @@ export default function BookEditorModal({
                               className="w-full rounded-xl border border-subtle px-3 py-2 text-sm text-strong hover-nonaccent"
                               onClick={() => {
                                 setCropSource(thumbnailDataUrl);
-                                setCropMimeType("image/jpeg");
+                                setCropMimeType('image/jpeg');
                               }}
                             >
                               Preview
@@ -537,7 +489,7 @@ export default function BookEditorModal({
                 {Array.from({ length: totalSteps }).map((_, index) => (
                   <span
                     key={index}
-                    className={`h-1.5 w-1.5 rounded-full ${index + 1 === step ? "bg-accent" : "bg-chip"}`}
+                    className={`h-1.5 w-1.5 rounded-full ${index + 1 === step ? 'bg-accent' : 'bg-chip'}`}
                   />
                 ))}
               </div>
@@ -554,13 +506,13 @@ export default function BookEditorModal({
                         setError(null);
                         queueStep(Math.max(1, step - 1));
                       }}
-                      className={`flex-1 rounded-md px-3 py-2 text-sm font-medium bg-control text-strong hover-nonaccent transition-opacity ${prefersReducedMotion ? "" : "duration-180"}`}
+                      className={`flex-1 rounded-md px-3 py-2 text-sm font-medium bg-control text-strong hover-nonaccent transition-opacity ${prefersReducedMotion ? '' : 'duration-180'}`}
                       style={{
                         opacity: step > 1 ? 1 : 0,
-                        pointerEvents: step > 1 ? "auto" : "none",
-                        willChange: "opacity",
-                        WebkitTransform: "translateZ(0)",
-                        WebkitBackfaceVisibility: "hidden",
+                        pointerEvents: step > 1 ? 'auto' : 'none',
+                        willChange: 'opacity',
+                        WebkitTransform: 'translateZ(0)',
+                        WebkitBackfaceVisibility: 'hidden',
                       }}
                       aria-hidden={step <= 1}
                       disabled={step <= 1}
@@ -571,24 +523,24 @@ export default function BookEditorModal({
                   )}
 
                   <motion.button
-                    key={step === totalSteps ? "finish" : "next"}
+                    key={step === totalSteps ? 'finish' : 'next'}
                     layout
                     transition={btnTransition}
                     type="submit"
                     disabled={submitting}
                     className="flex-1 rounded-md bg-accent px-3 py-2 text-sm font-medium text-inverse transition-colors duration-200 hover-accent-fade disabled:opacity-60"
                     style={{
-                      willChange: "transform, width",
-                      WebkitBackfaceVisibility: "hidden",
+                      willChange: 'transform, width',
+                      WebkitBackfaceVisibility: 'hidden',
                     }}
                   >
                     {step === totalSteps
                       ? submitting
-                        ? "Saving…"
-                        : mode === "create"
-                          ? "Add book"
-                          : "Save changes"
-                      : "Next"}
+                        ? 'Saving…'
+                        : mode === 'create'
+                          ? 'Add book'
+                          : 'Save changes'
+                      : 'Next'}
                   </motion.button>
                 </AnimatePresence>
               </div>

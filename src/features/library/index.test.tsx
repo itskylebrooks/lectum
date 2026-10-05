@@ -1,27 +1,27 @@
-import LibraryPage from "@/features/library";
-import { useBookUiStore } from "@/shared/store/bookUi";
-import { useBookStore } from "@/shared/store/books";
-import { usePreferencesStore } from "@/shared/store/preferences";
-import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import LibraryPage from '@/features/library';
+import { useBookUiStore } from '@/shared/store/bookUi';
+import { useBookStore } from '@/shared/store/books';
+import { usePreferencesStore } from '@/shared/store/preferences';
+import { render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-describe("LibraryPage", () => {
+describe('LibraryPage', () => {
   beforeEach(() => {
-    usePreferencesStore.setState({ dateFormat: "DMY" });
+    usePreferencesStore.setState({ dateFormat: 'DMY' });
     useBookStore.setState({
       books: [
         {
-          id: "finished-1",
-          title: "Finished Book",
-          author: "Ursula Le Guin",
+          id: 'finished-1',
+          title: 'Finished Book',
+          author: 'Ursula Le Guin',
           publicationYear: 1974,
-          format: "print",
-          category: "fiction",
+          format: 'print',
+          category: 'fiction',
           isReading: false,
-          dateFinished: "2026-04-15",
-          rating: "loved",
-          createdAt: "2026-04-01T12:00:00.000Z",
-          updatedAt: "2026-04-15T12:00:00.000Z",
+          dateFinished: '2026-04-15',
+          rating: 'loved',
+          createdAt: '2026-04-01T12:00:00.000Z',
+          updatedAt: '2026-04-15T12:00:00.000Z',
           thumbnailDataUrl: null,
         },
       ],
@@ -37,7 +37,7 @@ describe("LibraryPage", () => {
       importBooks: vi.fn(),
     });
     useBookUiStore.setState({
-      editorState: { open: false, mode: "create", initialStatus: "next" },
+      editorState: { open: false, mode: 'create', initialStatus: 'next' },
       finishBookId: null,
       deleteBookId: null,
       openEdit: vi.fn(),
@@ -46,12 +46,10 @@ describe("LibraryPage", () => {
     });
   });
 
-  it("renders library page with books and filters", async () => {
+  it('renders library page with books and filters', async () => {
     render(<LibraryPage />);
 
-    expect(
-      screen.getByRole("button", { name: "All ratings" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'All ratings' })).toBeInTheDocument();
 
     // Book should be visible and clickable
     const bookButton = screen.getByLabelText(/Open Finished Book/i);

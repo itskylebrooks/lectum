@@ -1,19 +1,19 @@
-import { useMotionPreferences } from "@/shared/animations";
-import { useSmartSticky } from "@/shared/hooks/useSmartSticky";
-import { LayoutGroup, motion, type Transition } from "framer-motion";
-import { ChartPie, Home, Library } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { useMotionPreferences } from '@/shared/animations';
+import { useSmartSticky } from '@/shared/hooks/useSmartSticky';
+import { LayoutGroup, motion, type Transition } from 'framer-motion';
+import { ChartPie, Home, Library } from 'lucide-react';
+import { NavLink, useLocation } from 'react-router-dom';
 
 const tabs = [
   {
-    id: "library",
-    to: "/library",
-    label: "Library",
+    id: 'library',
+    to: '/library',
+    label: 'Library',
     icon: Library,
     end: false,
   },
-  { id: "home", to: "/", label: "Home", icon: Home, end: true },
-  { id: "stats", to: "/stats", label: "Stats", icon: ChartPie, end: false },
+  { id: 'home', to: '/', label: 'Home', icon: Home, end: true },
+  { id: 'stats', to: '/stats', label: 'Stats', icon: ChartPie, end: false },
 ] as const;
 
 const COMPACT = { width: 56, gap: 6, paddingX: 6, paddingY: 6, height: 44 };
@@ -28,16 +28,16 @@ export default function MobileTabBar() {
 
   const springExpand: Transition = prefersReducedMotion
     ? { duration: 0 }
-    : { type: "spring", damping: 22, stiffness: 280, mass: 0.8 };
+    : { type: 'spring', damping: 22, stiffness: 280, mass: 0.8 };
 
   const springLabel: Transition = prefersReducedMotion
     ? { duration: 0 }
-    : { type: "spring", damping: 18, stiffness: 240, mass: 0.6 };
+    : { type: 'spring', damping: 18, stiffness: 240, mass: 0.6 };
 
   return (
     <div
       className="fixed left-1/2 z-30 -translate-x-1/2 w-max pb-[env(safe-area-inset-bottom)] md:hidden select-none"
-      style={{ bottom: "1rem" }}
+      style={{ bottom: '1rem' }}
     >
       <motion.nav
         className="w-max"
@@ -102,7 +102,7 @@ export default function MobileTabBar() {
                         <motion.span
                           aria-hidden
                           className={`absolute inset-0 flex flex-col items-center justify-center pointer-events-none ${
-                            isActive ? "text-inverse" : "text-strong"
+                            isActive ? 'text-inverse' : 'text-strong'
                           }`}
                           initial={false}
                           animate={{ opacity: 1 }}
@@ -128,8 +128,8 @@ export default function MobileTabBar() {
                             }}
                             transition={springLabel}
                             style={{
-                              fontSize: "11px",
-                              transformOrigin: "top center",
+                              fontSize: '11px',
+                              transformOrigin: 'top center',
                             }}
                           >
                             {tab.label}

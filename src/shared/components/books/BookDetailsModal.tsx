@@ -1,16 +1,16 @@
-import BookBadge from "@/shared/components/books/BookBadge";
-import BookCover from "@/shared/components/books/BookCover";
-import { usePreferencesStore } from "@/shared/store/preferences";
-import type { BookWithThumbnail } from "@/shared/types";
+import BookBadge from '@/shared/components/books/BookBadge';
+import BookCover from '@/shared/components/books/BookCover';
+import { usePreferencesStore } from '@/shared/store/preferences';
+import type { BookWithThumbnail } from '@/shared/types';
 import {
   formatBookCategoryLabel,
   formatBookFormatLabel,
   formatBookRatingLabel,
-} from "@/shared/utils/bookPresentation";
-import { formatDisplayDate } from "@/shared/utils/date";
-import { X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+} from '@/shared/utils/bookPresentation';
+import { formatDisplayDate } from '@/shared/utils/date';
+import { X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 interface BookDetailsModalProps {
   open: boolean;
@@ -92,10 +92,10 @@ export default function BookDetailsModal({
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" || event.key === "Esc") beginClose();
+      if (event.key === 'Escape' || event.key === 'Esc') beginClose();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [beginClose, open]);
 
   if (!visible || !book) return null;
@@ -107,11 +107,11 @@ export default function BookDetailsModal({
 
   return createPortal(
     <div
-      className={`fixed inset-0 z-[95] flex items-center justify-center p-4 transition-colors duration-200 ${closing || entering ? "bg-transparent" : "bg-overlay backdrop-blur-sm"}`}
+      className={`fixed inset-0 z-[95] flex items-center justify-center p-4 transition-colors duration-200 ${closing || entering ? 'bg-transparent' : 'bg-overlay backdrop-blur-sm'}`}
       onClick={beginClose}
     >
       <div
-        className={`w-full max-w-[20rem] sm:max-w-[22rem] rounded-2xl border border-subtle bg-surface-elevated shadow-elevated overflow-y-auto max-h-[90vh] ring-1 ring-black/5 dark:ring-neutral-700/5 relative transition-all duration-200 ${closing || entering ? "opacity-0 scale-[0.95] translate-y-1" : "opacity-100 scale-100 translate-y-0"}`}
+        className={`w-full max-w-[20rem] sm:max-w-[22rem] rounded-2xl border border-subtle bg-surface-elevated shadow-elevated overflow-y-auto max-h-[90vh] ring-1 ring-black/5 dark:ring-neutral-700/5 relative transition-all duration-200 ${closing || entering ? 'opacity-0 scale-[0.95] translate-y-1' : 'opacity-100 scale-100 translate-y-0'}`}
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -120,12 +120,8 @@ export default function BookDetailsModal({
         <div className="p-5 sm:p-6">
           <div className="mb-5 flex items-start justify-between gap-3">
             <div className="flex min-h-8 flex-wrap items-center gap-2">
-              <BookBadge tone="neutral">
-                {formatBookFormatLabel(book.format)}
-              </BookBadge>
-              <BookBadge tone="neutral">
-                {formatBookCategoryLabel(book.category)}
-              </BookBadge>
+              <BookBadge tone="neutral">{formatBookFormatLabel(book.format)}</BookBadge>
+              <BookBadge tone="neutral">{formatBookCategoryLabel(book.category)}</BookBadge>
               <BookBadge tone="neutral">{book.publicationYear}</BookBadge>
             </div>
 
@@ -171,9 +167,7 @@ export default function BookDetailsModal({
             </div>
           </div>
 
-          {actionError ? (
-            <p className="mt-4 text-sm text-danger">{actionError}</p>
-          ) : null}
+          {actionError ? <p className="mt-4 text-sm text-danger">{actionError}</p> : null}
 
           {/* Buttons Below All Columns */}
           <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -199,9 +193,7 @@ export default function BookDetailsModal({
                     await onReopen(book.id);
                     beginClose();
                   } catch {
-                    setActionError(
-                      "Lectum could not reopen this book. Please try again.",
-                    );
+                    setActionError('Lectum could not reopen this book. Please try again.');
                   } finally {
                     setActionPending(false);
                   }
@@ -221,9 +213,7 @@ export default function BookDetailsModal({
                     await onStartReading(book.id);
                     beginClose();
                   } catch {
-                    setActionError(
-                      "Lectum could not update this book. Please try again.",
-                    );
+                    setActionError('Lectum could not update this book. Please try again.');
                   } finally {
                     setActionPending(false);
                   }

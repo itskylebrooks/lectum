@@ -1,5 +1,5 @@
-import { Check, ChevronDown } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, ChevronDown } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 export interface DropdownSelectOption<T extends string> {
   value: T;
@@ -37,25 +37,23 @@ export default function DropdownSelect<T extends string>({
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === 'Escape') setOpen(false);
     };
 
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("touchstart", handlePointerDown);
-    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("touchstart", handlePointerDown);
-      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [open]);
 
   return (
     <div ref={rootRef} className="space-y-2">
-      <p className="text-center text-xs uppercase tracking-[0.2em] text-soft">
-        {label}
-      </p>
+      <p className="text-center text-xs uppercase tracking-[0.2em] text-soft">{label}</p>
       <div className="relative">
         <button
           type="button"
@@ -70,11 +68,7 @@ export default function DropdownSelect<T extends string>({
 
         {open ? (
           <div className="absolute left-0 right-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-subtle bg-surface-elevated shadow-elevated">
-            <div
-              className="max-h-64 overflow-y-auto p-2"
-              role="listbox"
-              aria-label={label}
-            >
+            <div className="max-h-64 overflow-y-auto p-2" role="listbox" aria-label={label}>
               {options.map((option) => {
                 const isSelected = option.value === value;
                 return (
@@ -87,7 +81,7 @@ export default function DropdownSelect<T extends string>({
                       onChange(option.value);
                       setOpen(false);
                     }}
-                    className={`flex h-10 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm font-medium transition-colors duration-150 ${isSelected ? "bg-accent text-inverse shadow-elevated" : "text-strong hover-nonaccent"}`}
+                    className={`flex h-10 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm font-medium transition-colors duration-150 ${isSelected ? 'bg-accent text-inverse shadow-elevated' : 'text-strong hover-nonaccent'}`}
                   >
                     <span>{option.label}</span>
                     {isSelected ? <Check className="h-4 w-4 shrink-0" /> : null}

@@ -1,15 +1,9 @@
-import MobileTabBar from "@/shared/components/headers/MobileTabBar";
-import SettingsModal from "@/shared/components/modals/SettingsModal";
-import { useBookUiStore } from "@/shared/store/bookUi";
-import {
-  ChartPie,
-  Home,
-  Library,
-  PlusCircle,
-  Settings as SettingsIcon,
-} from "lucide-react";
-import { useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import MobileTabBar from '@/shared/components/headers/MobileTabBar';
+import SettingsModal from '@/shared/components/modals/SettingsModal';
+import { useBookUiStore } from '@/shared/store/bookUi';
+import { ChartPie, Home, Library, PlusCircle, Settings as SettingsIcon } from 'lucide-react';
+import { useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 
 export default function AppHeader() {
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -17,7 +11,7 @@ export default function AppHeader() {
   const location = useLocation();
   const navigate = useNavigate();
   const navLinkBase =
-    "rounded-lg border border-subtle px-3 text-sm transition-colors duration-150 ease-in-out inline-flex items-center gap-2 h-10";
+    'rounded-lg border border-subtle px-3 text-sm transition-colors duration-150 ease-in-out inline-flex items-center gap-2 h-10';
 
   return (
     <>
@@ -40,7 +34,7 @@ export default function AppHeader() {
                 aria-label="Library"
                 title="Library"
                 className={({ isActive }: { isActive: boolean }) =>
-                  `${navLinkBase} ${isActive ? "bg-accent text-inverse border-transparent hover-accent-fade" : "text-strong hover-nonaccent"}`
+                  `${navLinkBase} ${isActive ? 'bg-accent text-inverse border-transparent hover-accent-fade' : 'text-strong hover-nonaccent'}`
                 }
               >
                 <Library className="w-4 h-4" />
@@ -54,7 +48,7 @@ export default function AppHeader() {
                 aria-label="Home"
                 title="Home"
                 className={({ isActive }: { isActive: boolean }) =>
-                  `${navLinkBase} ${isActive ? "bg-accent text-inverse border-transparent hover-accent-fade" : "text-strong hover-nonaccent"}`
+                  `${navLinkBase} ${isActive ? 'bg-accent text-inverse border-transparent hover-accent-fade' : 'text-strong hover-nonaccent'}`
                 }
               >
                 <Home className="w-4 h-4" />
@@ -67,7 +61,7 @@ export default function AppHeader() {
                 aria-label="Stats"
                 title="Stats"
                 className={({ isActive }: { isActive: boolean }) =>
-                  `${navLinkBase} ${isActive ? "bg-accent text-inverse border-transparent hover-accent-fade" : "text-strong hover-nonaccent"}`
+                  `${navLinkBase} ${isActive ? 'bg-accent text-inverse border-transparent hover-accent-fade' : 'text-strong hover-nonaccent'}`
                 }
               >
                 <ChartPie className="w-4 h-4" />
@@ -81,7 +75,7 @@ export default function AppHeader() {
           <button
             type="button"
             onClick={() => {
-              openCreate(location.pathname === "/" ? "reading" : "next");
+              openCreate(location.pathname === '/' ? 'reading' : 'next');
             }}
             className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-subtle transition-colors duration-150 hover-nonaccent"
             aria-label="Add book"
@@ -106,7 +100,7 @@ export default function AppHeader() {
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         onManageSync={() => {
-          if (location.pathname !== "/sync") navigate("/sync");
+          if (location.pathname !== '/sync') navigate('/sync');
         }}
       />
     </>

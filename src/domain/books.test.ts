@@ -5,23 +5,23 @@ import {
   startBook,
   updateBook,
   type BookDomainDependencies,
-} from "@/domain/books";
-import { describe, expect, it } from "vitest";
+} from '@/domain/books';
+import { describe, expect, it } from 'vitest';
 
 const dependencies: BookDomainDependencies = {
-  createId: () => "generated-id",
-  now: () => new Date("2026-08-09T12:00:00.000Z"),
+  createId: () => 'generated-id',
+  now: () => new Date('2026-08-09T12:00:00.000Z'),
 };
 
-describe("book domain", () => {
-  it("creates and updates normalized books", () => {
+describe('book domain', () => {
+  it('creates and updates normalized books', () => {
     const created = createBook(
       {
-        title: "  Piranesi ",
-        author: " Susanna Clarke  ",
+        title: '  Piranesi ',
+        author: ' Susanna Clarke  ',
         publicationYear: 2020,
-        format: "digital",
-        category: "fiction",
+        format: 'digital',
+        category: 'fiction',
         isReading: false,
         thumbnailDataUrl: null,
       },
@@ -29,38 +29,38 @@ describe("book domain", () => {
     );
 
     expect(created).toMatchObject({
-      id: "generated-id",
-      title: "Piranesi",
-      author: "Susanna Clarke",
+      id: 'generated-id',
+      title: 'Piranesi',
+      author: 'Susanna Clarke',
       isReading: false,
-      createdAt: "2026-08-09T12:00:00.000Z",
+      createdAt: '2026-08-09T12:00:00.000Z',
     });
 
     expect(
       updateBook(
         created,
         {
-          title: "Piranesi",
-          author: "Susanna Clarke",
+          title: 'Piranesi',
+          author: 'Susanna Clarke',
           publicationYear: 2020,
-          format: "print",
-          category: "fiction",
+          format: 'print',
+          category: 'fiction',
           isReading: true,
           thumbnailDataUrl: null,
         },
         dependencies,
       ),
-    ).toMatchObject({ format: "print", isReading: true });
+    ).toMatchObject({ format: 'print', isReading: true });
   });
 
-  it("owns the reading lifecycle transitions", () => {
+  it('owns the reading lifecycle transitions', () => {
     const queued = createBook(
       {
-        title: "A Book",
-        author: "An Author",
+        title: 'A Book',
+        author: 'An Author',
         publicationYear: 2024,
-        format: "print",
-        category: "fiction",
+        format: 'print',
+        category: 'fiction',
         isReading: false,
         thumbnailDataUrl: null,
       },
@@ -71,13 +71,13 @@ describe("book domain", () => {
 
     const finished = finishBook(
       reading!,
-      { dateFinished: "2026-08-09", rating: "loved" },
+      { dateFinished: '2026-08-09', rating: 'loved' },
       dependencies,
     );
     expect(finished).toMatchObject({
       isReading: false,
-      dateFinished: "2026-08-09",
-      rating: "loved",
+      dateFinished: '2026-08-09',
+      rating: 'loved',
     });
     expect(startBook(finished, dependencies)).toBeNull();
 

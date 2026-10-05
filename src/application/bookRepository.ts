@@ -1,9 +1,7 @@
-import type { BookWithThumbnail } from "@/shared/types";
+import type { BookWithThumbnail } from '@/shared/types';
 
 export interface BookRepository {
-  initialize: (
-    starterBooks: BookWithThumbnail[],
-  ) => Promise<BookWithThumbnail[]>;
+  initialize: (starterBooks: BookWithThumbnail[]) => Promise<BookWithThumbnail[]>;
   list: () => Promise<BookWithThumbnail[]>;
   save: (book: BookWithThumbnail) => Promise<BookWithThumbnail>;
   delete: (bookId: string) => Promise<void>;

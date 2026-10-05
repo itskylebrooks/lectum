@@ -1,22 +1,22 @@
-import type { BookFormStatus } from "@/shared/types";
-import { create } from "zustand";
+import type { BookFormStatus } from '@/shared/types';
+import { create } from 'zustand';
 
 type EditorState =
   | {
       open: false;
-      mode: "create";
+      mode: 'create';
       bookId?: undefined;
       initialStatus: BookFormStatus;
     }
   | {
       open: true;
-      mode: "create";
+      mode: 'create';
       bookId?: undefined;
       initialStatus: BookFormStatus;
     }
   | {
       open: true;
-      mode: "edit";
+      mode: 'edit';
       bookId: string;
       initialStatus: BookFormStatus;
     };
@@ -35,12 +35,9 @@ interface BookUiState {
   reset: () => void;
 }
 
-function initialState(): Pick<
-  BookUiState,
-  "editorState" | "finishBookId" | "deleteBookId"
-> {
+function initialState(): Pick<BookUiState, 'editorState' | 'finishBookId' | 'deleteBookId'> {
   return {
-    editorState: { open: false, mode: "create", initialStatus: "next" },
+    editorState: { open: false, mode: 'create', initialStatus: 'next' },
     finishBookId: null,
     deleteBookId: null,
   };
@@ -48,15 +45,15 @@ function initialState(): Pick<
 
 export const useBookUiStore = create<BookUiState>((set) => ({
   ...initialState(),
-  openCreate: (initialStatus = "next") =>
-    set({ editorState: { open: true, mode: "create", initialStatus } }),
+  openCreate: (initialStatus = 'next') =>
+    set({ editorState: { open: true, mode: 'create', initialStatus } }),
   openEdit: (bookId) =>
     set({
       editorState: {
         open: true,
-        mode: "edit",
+        mode: 'edit',
         bookId,
-        initialStatus: "next",
+        initialStatus: 'next',
       },
     }),
   closeEditor: () => set({ editorState: initialState().editorState }),

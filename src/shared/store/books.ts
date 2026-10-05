@@ -1,8 +1,4 @@
-import type {
-  BookEditorValues,
-  BookFinishValues,
-  BookWithThumbnail,
-} from "@/shared/types";
+import type { BookEditorValues, BookFinishValues, BookWithThumbnail } from '@/shared/types';
 import {
   createBook,
   createStarterBooks,
@@ -10,11 +6,11 @@ import {
   reopenBook as reopenBookRecord,
   startBook as startBookRecord,
   updateBook,
-} from "@/domain/books";
-import { indexedDbBookRepository as bookRepository } from "@/infrastructure/indexedDbBookRepository";
-import { create } from "zustand";
+} from '@/domain/books';
+import { indexedDbBookRepository as bookRepository } from '@/infrastructure/indexedDbBookRepository';
+import { create } from 'zustand';
 
-export type LibraryStatus = "idle" | "loading" | "ready" | "error";
+export type LibraryStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 interface BookStoreState {
   books: BookWithThumbnail[];
@@ -35,10 +31,10 @@ interface BookStoreState {
 }
 
 function persistenceErrorMessage(error: unknown) {
-  if (error instanceof DOMException && error.name === "QuotaExceededError") {
-    return "Lectum could not save because browser storage is full.";
+  if (error instanceof DOMException && error.name === 'QuotaExceededError') {
+    return 'Lectum could not save because browser storage is full.';
   }
-  return "Lectum could not access its local data. Please try again.";
+  return 'Lectum could not access its local data. Please try again.';
 }
 
 let initializationPromise: Promise<void> | null = null;
@@ -48,9 +44,7 @@ function resolveBook(state: BookStoreState, bookId: string) {
 }
 
 function sortBooks(books: BookWithThumbnail[]) {
-  return [...books].sort((left, right) =>
-    right.updatedAt.localeCompare(left.updatedAt),
-  );
+  return [...books].sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
 }
 
 function upsertBook(books: BookWithThumbnail[], saved: BookWithThumbnail) {
@@ -61,13 +55,13 @@ export const useBookStore = create<BookStoreState>((set, get) => ({
   books: [],
   loading: false,
   initialized: false,
-  status: "idle",
+  status: 'idle',
   error: null,
   initialize: () => {
     if (get().initialized) return Promise.resolve();
     if (initializationPromise) return initializationPromise;
 
-    set({ loading: true, status: "loading", error: null });
+    set({ loading: true, status: 'loading', error: null });
     initializationPromise = (async () => {
       try {
         const books = await bookRepository.initialize(createStarterBooks());
@@ -75,14 +69,14 @@ export const useBookStore = create<BookStoreState>((set, get) => ({
           books,
           loading: false,
           initialized: true,
-          status: "ready",
+          status: 'ready',
           error: null,
         });
       } catch (error) {
         set({
           loading: false,
           initialized: false,
-          status: "error",
+          status: 'error',
           error: persistenceErrorMessage(error),
         });
       } finally {
@@ -92,20 +86,20 @@ export const useBookStore = create<BookStoreState>((set, get) => ({
     return initializationPromise;
   },
   refresh: async () => {
-    set({ loading: true, status: "loading", error: null });
+    set({ loading: true, status: 'loading', error: null });
     try {
       const books = await bookRepository.list();
       set({
         books,
         loading: false,
         initialized: true,
-        status: "ready",
+        status: 'ready',
         error: null,
       });
     } catch (error) {
       set({
         loading: false,
-        status: "error",
+        status: 'error',
         error: persistenceErrorMessage(error),
       });
     }
@@ -118,11 +112,11 @@ export const useBookStore = create<BookStoreState>((set, get) => ({
       set((state) => ({
         books: upsertBook(state.books, saved),
         initialized: true,
-        status: "ready",
+        status: 'ready',
         error: null,
       }));
     } catch (error) {
-      set({ status: "error", error: persistenceErrorMessage(error) });
+      set({ status: 'error', error: persistenceErrorMessage(error) });
       throw error;
     }
   },
@@ -131,17 +125,15 @@ export const useBookStore = create<BookStoreState>((set, get) => ({
     if (!existing) return;
 
     try {
-      const saved = await bookRepository.save(
-        finishBookRecord(existing, values),
-      );
+      const saved = await bookRepository.save(finishBookRecord(existing, values));
       set((state) => ({
         books: upsertBook(state.books, saved),
         initialized: true,
-        status: "ready",
+        status: 'ready',
         error: null,
       }));
     } catch (error) {
-      set({ status: "error", error: persistenceErrorMessage(error) });
+      set({ status: 'error', error: persistenceErrorMessage(error) });
       throw error;
     }
   },
@@ -156,11 +148,11 @@ export const useBookStore = create<BookStoreState>((set, get) => ({
       set((state) => ({
         books: upsertBook(state.books, saved),
         initialized: true,
-        status: "ready",
+        status: 'ready',
         error: null,
       }));
     } catch (error) {
-      set({ status: "error", error: persistenceErrorMessage(error) });
+      set({ status: 'error', error: persistenceErrorMessage(error) });
       throw error;
     }
   },
@@ -173,11 +165,11 @@ export const useBookStore = create<BookStoreState>((set, get) => ({
       set((state) => ({
         books: upsertBook(state.books, saved),
         initialized: true,
-        status: "ready",
+        status: 'ready',
         error: null,
       }));
     } catch (error) {
-      set({ status: "error", error: persistenceErrorMessage(error) });
+      set({ status: 'error', error: persistenceErrorMessage(error) });
       throw error;
     }
   },
@@ -187,11 +179,11 @@ export const useBookStore = create<BookStoreState>((set, get) => ({
       set((state) => ({
         books: state.books.filter((book) => book.id !== bookId),
         initialized: true,
-        status: "ready",
+        status: 'ready',
         error: null,
       }));
     } catch (error) {
-      set({ status: "error", error: persistenceErrorMessage(error) });
+      set({ status: 'error', error: persistenceErrorMessage(error) });
       throw error;
     }
   },
@@ -201,11 +193,11 @@ export const useBookStore = create<BookStoreState>((set, get) => ({
       set({
         books: refreshed,
         initialized: true,
-        status: "ready",
+        status: 'ready',
         error: null,
       });
     } catch (error) {
-      set({ status: "error", error: persistenceErrorMessage(error) });
+      set({ status: 'error', error: persistenceErrorMessage(error) });
       throw error;
     }
   },
@@ -216,11 +208,11 @@ export const useBookStore = create<BookStoreState>((set, get) => ({
       set({
         books: stored,
         initialized: true,
-        status: "ready",
+        status: 'ready',
         error: null,
       });
     } catch (error) {
-      set({ status: "error", error: persistenceErrorMessage(error) });
+      set({ status: 'error', error: persistenceErrorMessage(error) });
       throw error;
     }
   },

@@ -2,14 +2,7 @@ import type { ReactNode } from 'react';
 
 interface BookBadgeProps {
   children: ReactNode;
-  tone?:
-    | 'neutral'
-    | 'soft'
-    | 'loved'
-    | 'liked'
-    | 'mixed'
-    | 'disliked'
-    | 'abandoned';
+  tone?: 'neutral' | 'soft' | 'loved' | 'liked' | 'mixed' | 'disliked' | 'abandoned';
 }
 
 const toneClasses: Record<NonNullable<BookBadgeProps['tone']>, string> = {

@@ -1,16 +1,13 @@
-import App from "@/App";
-import { useBookUiStore } from "@/shared/store/bookUi";
-import { useBookStore } from "@/shared/store/books";
-import { usePreferencesStore } from "@/shared/store/preferences";
-import {
-  resetStoredBooksForTests,
-  saveStoredBook,
-} from "@/infrastructure/indexedDbBookRepository";
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it } from "vitest";
+import App from '@/App';
+import { useBookUiStore } from '@/shared/store/bookUi';
+import { useBookStore } from '@/shared/store/books';
+import { usePreferencesStore } from '@/shared/store/preferences';
+import { resetStoredBooksForTests, saveStoredBook } from '@/infrastructure/indexedDbBookRepository';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it } from 'vitest';
 
-describe("App flow", () => {
+describe('App flow', () => {
   beforeEach(() => {
     resetStoredBooksForTests();
     useBookStore.setState({
@@ -19,25 +16,25 @@ describe("App flow", () => {
       initialized: false,
     });
     useBookUiStore.getState().reset();
-    usePreferencesStore.setState({ dateFormat: "DMY" });
+    usePreferencesStore.setState({ dateFormat: 'DMY' });
   });
 
-  it("displays books in the library and home pages", async () => {
+  it('displays books in the library and home pages', async () => {
     await saveStoredBook({
-      id: "queued",
-      title: "Queued Book",
-      author: "Ada Lovelace",
+      id: 'queued',
+      title: 'Queued Book',
+      author: 'Ada Lovelace',
       publicationYear: 2024,
-      format: "print",
-      category: "fiction",
+      format: 'print',
+      category: 'fiction',
       isReading: false,
       thumbnailDataUrl: null,
-      createdAt: "2026-04-10T12:00:00.000Z",
-      updatedAt: "2026-04-10T12:00:00.000Z",
+      createdAt: '2026-04-10T12:00:00.000Z',
+      updatedAt: '2026-04-10T12:00:00.000Z',
     });
 
     render(
-      <MemoryRouter initialEntries={["/"]}>
+      <MemoryRouter initialEntries={['/']}>
         <App />
       </MemoryRouter>,
     );

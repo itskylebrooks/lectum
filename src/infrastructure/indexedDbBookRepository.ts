@@ -1,5 +1,5 @@
-import type { BookRepository } from "@/application/bookRepository";
-import type { BookRecord, BookWithThumbnail } from "@/shared/types";
+import type { BookRepository } from '@/application/bookRepository';
+import type { BookRecord, BookWithThumbnail } from '@/shared/types';
 
 type StoredThumbnail = {
   id: string;
@@ -11,14 +11,14 @@ type StoredMetadata = {
   value: number | boolean | string;
 };
 
-const DB_NAME = "lectum-db";
+const DB_NAME = 'lectum-db';
 const DB_VERSION = 2;
-const BOOKS_STORE = "books";
-const THUMBNAILS_STORE = "thumbnails";
-const METADATA_STORE = "metadata";
-const LIBRARY_INITIALIZED_KEY = "library-initialized";
-const SCHEMA_VERSION_KEY = "schema-version";
-const CHANGES_CHANNEL = "lectum-book-changes";
+const BOOKS_STORE = 'books';
+const THUMBNAILS_STORE = 'thumbnails';
+const METADATA_STORE = 'metadata';
+const LIBRARY_INITIALIZED_KEY = 'library-initialized';
+const SCHEMA_VERSION_KEY = 'schema-version';
+const CHANGES_CHANNEL = 'lectum-book-changes';
 
 const memoryBooks = new Map<string, BookRecord>();
 const memoryThumbnails = new Map<string, string>();
@@ -28,14 +28,13 @@ let writeQueue: Promise<void> = Promise.resolve();
 let changesChannel: BroadcastChannel | null = null;
 
 function supportsIndexedDb() {
-  return typeof indexedDB !== "undefined";
+  return typeof indexedDB !== 'undefined';
 }
 
 function requestToPromise<T>(request: IDBRequest<T>) {
   return new Promise<T>((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () =>
-      reject(request.error ?? new Error("IndexedDB request failed"));
+    request.onerror = () => reject(request.error ?? new Error('IndexedDB request failed'));
   });
 }
 
@@ -43,9 +42,8 @@ function transactionDone(transaction: IDBTransaction) {
   return new Promise<void>((resolve, reject) => {
     transaction.oncomplete = () => resolve();
     transaction.onerror = () =>
-      reject(transaction.error ?? new Error("IndexedDB transaction failed"));
-    transaction.onabort = () =>
-      reject(transaction.error ?? new Error("IndexedDB aborted"));
+      reject(transaction.error ?? new Error('IndexedDB transaction failed'));
+    transaction.onabort = () => reject(transaction.error ?? new Error('IndexedDB aborted'));
   });
 }
 
@@ -57,13 +55,13 @@ function openDatabase() {
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(BOOKS_STORE)) {
-        db.createObjectStore(BOOKS_STORE, { keyPath: "id" });
+        db.createObjectStore(BOOKS_STORE, { keyPath: 'id' });
       }
       if (!db.objectStoreNames.contains(THUMBNAILS_STORE)) {
-        db.createObjectStore(THUMBNAILS_STORE, { keyPath: "id" });
+        db.createObjectStore(THUMBNAILS_STORE, { keyPath: 'id' });
       }
       if (!db.objectStoreNames.contains(METADATA_STORE)) {
-        db.createObjectStore(METADATA_STORE, { keyPath: "key" });
+        db.createObjectStore(METADATA_STORE, { keyPath: 'key' });
       }
     };
     request.onsuccess = () => {
@@ -76,11 +74,11 @@ function openDatabase() {
     };
     request.onerror = () => {
       databasePromise = null;
-      reject(request.error ?? new Error("Failed to open IndexedDB"));
+      reject(request.error ?? new Error('Failed to open IndexedDB'));
     };
     request.onblocked = () => {
       databasePromise = null;
-      reject(new Error("IndexedDB upgrade was blocked by another tab"));
+      reject(new Error('IndexedDB upgrade was blocked by another tab'));
     };
   });
   return databasePromise;
@@ -96,10 +94,7 @@ function enqueueWrite<T>(operation: () => Promise<T> | T) {
 }
 
 function getChangesChannel() {
-  if (
-    typeof window === "undefined" ||
-    typeof window.BroadcastChannel === "undefined"
-  ) {
+  if (typeof window === 'undefined' || typeof window.BroadcastChannel === 'undefined') {
     return null;
   }
   changesChannel ??= new window.BroadcastChannel(CHANGES_CHANNEL);
@@ -107,7 +102,7 @@ function getChangesChannel() {
 }
 
 function publishStoredBookChange() {
-  getChangesChannel()?.postMessage({ type: "books-changed" });
+  getChangesChannel()?.postMessage({ type: 'books-changed' });
 }
 
 function normalizeBookForStorage(book: BookWithThumbnail): BookRecord {
@@ -119,35 +114,24 @@ function normalizeBookForStorage(book: BookWithThumbnail): BookRecord {
 }
 
 function sortBooks(books: BookWithThumbnail[]) {
-  return [...books].sort((left, right) =>
-    right.updatedAt.localeCompare(left.updatedAt),
-  );
+  return [...books].sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
 }
 
 async function listFromIndexedDb() {
   const db = await openDatabase();
-  const transaction = db.transaction(
-    [BOOKS_STORE, THUMBNAILS_STORE],
-    "readonly",
-  );
+  const transaction = db.transaction([BOOKS_STORE, THUMBNAILS_STORE], 'readonly');
   const bookStore = transaction.objectStore(BOOKS_STORE);
   const thumbnailStore = transaction.objectStore(THUMBNAILS_STORE);
 
   const books = await requestToPromise(bookStore.getAll());
-  const thumbnails = (await requestToPromise(
-    thumbnailStore.getAll(),
-  )) as StoredThumbnail[];
+  const thumbnails = (await requestToPromise(thumbnailStore.getAll())) as StoredThumbnail[];
   await transactionDone(transaction);
 
-  const thumbnailsById = new Map(
-    thumbnails.map((thumbnail) => [thumbnail.id, thumbnail.dataUrl]),
-  );
+  const thumbnailsById = new Map(thumbnails.map((thumbnail) => [thumbnail.id, thumbnail.dataUrl]));
   return sortBooks(
     (books as BookRecord[]).map((book) => ({
       ...book,
-      thumbnailDataUrl: book.thumbnailId
-        ? (thumbnailsById.get(book.thumbnailId) ?? null)
-        : null,
+      thumbnailDataUrl: book.thumbnailId ? (thumbnailsById.get(book.thumbnailId) ?? null) : null,
     })),
   );
 }
@@ -156,43 +140,30 @@ function listFromMemory() {
   return sortBooks(
     [...memoryBooks.values()].map((book) => ({
       ...book,
-      thumbnailDataUrl: book.thumbnailId
-        ? (memoryThumbnails.get(book.thumbnailId) ?? null)
-        : null,
+      thumbnailDataUrl: book.thumbnailId ? (memoryThumbnails.get(book.thumbnailId) ?? null) : null,
     })),
   );
 }
 
-function mergeBooksWithThumbnails(
-  books: BookRecord[],
-  thumbnails: StoredThumbnail[],
-) {
-  const thumbnailsById = new Map(
-    thumbnails.map((thumbnail) => [thumbnail.id, thumbnail.dataUrl]),
-  );
+function mergeBooksWithThumbnails(books: BookRecord[], thumbnails: StoredThumbnail[]) {
+  const thumbnailsById = new Map(thumbnails.map((thumbnail) => [thumbnail.id, thumbnail.dataUrl]));
   return sortBooks(
     books.map((book) => ({
       ...book,
-      thumbnailDataUrl: book.thumbnailId
-        ? (thumbnailsById.get(book.thumbnailId) ?? null)
-        : null,
+      thumbnailDataUrl: book.thumbnailId ? (thumbnailsById.get(book.thumbnailId) ?? null) : null,
     })),
   );
 }
 
 async function initializeIntoIndexedDb(starterBooks: BookWithThumbnail[]) {
   const db = await openDatabase();
-  const transaction = db.transaction(
-    [BOOKS_STORE, THUMBNAILS_STORE, METADATA_STORE],
-    "readwrite",
-  );
+  const transaction = db.transaction([BOOKS_STORE, THUMBNAILS_STORE, METADATA_STORE], 'readwrite');
   const bookStore = transaction.objectStore(BOOKS_STORE);
   const thumbnailStore = transaction.objectStore(THUMBNAILS_STORE);
   const metadataStore = transaction.objectStore(METADATA_STORE);
 
-  const initialized = (await requestToPromise(
-    metadataStore.get(LIBRARY_INITIALIZED_KEY),
-  )) as StoredMetadata | undefined;
+  const initialized = (await requestToPromise(metadataStore.get(LIBRARY_INITIALIZED_KEY))) as
+    StoredMetadata | undefined;
   let books = (await requestToPromise(bookStore.getAll())) as BookRecord[];
 
   if (!initialized) {
@@ -215,9 +186,7 @@ async function initializeIntoIndexedDb(starterBooks: BookWithThumbnail[]) {
   }
   metadataStore.put({ key: SCHEMA_VERSION_KEY, value: DB_VERSION });
 
-  const thumbnails = (await requestToPromise(
-    thumbnailStore.getAll(),
-  )) as StoredThumbnail[];
+  const thumbnails = (await requestToPromise(thumbnailStore.getAll())) as StoredThumbnail[];
   await transactionDone(transaction);
   return mergeBooksWithThumbnails(books, thumbnails);
 }
@@ -230,9 +199,7 @@ function initializeIntoMemory(starterBooks: BookWithThumbnail[]) {
   return listFromMemory();
 }
 
-export async function initializeStoredLibrary(
-  starterBooks: BookWithThumbnail[],
-) {
+export async function initializeStoredLibrary(starterBooks: BookWithThumbnail[]) {
   return enqueueWrite(async () => {
     if (!supportsIndexedDb()) return initializeIntoMemory(starterBooks);
     return initializeIntoIndexedDb(starterBooks);
@@ -247,19 +214,14 @@ export async function listStoredBooks() {
 
 async function putIntoIndexedDb(book: BookWithThumbnail) {
   const db = await openDatabase();
-  const transaction = db.transaction(
-    [BOOKS_STORE, THUMBNAILS_STORE],
-    "readwrite",
-  );
+  const transaction = db.transaction([BOOKS_STORE, THUMBNAILS_STORE], 'readwrite');
   const bookStore = transaction.objectStore(BOOKS_STORE);
   const thumbnailStore = transaction.objectStore(THUMBNAILS_STORE);
 
   const thumbnailId = book.thumbnailDataUrl
     ? (book.thumbnailId ?? `thumbnail:${book.id}`)
     : undefined;
-  const previous = (await requestToPromise(bookStore.get(book.id))) as
-    | BookRecord
-    | undefined;
+  const previous = (await requestToPromise(bookStore.get(book.id))) as BookRecord | undefined;
 
   if (previous?.thumbnailId && previous.thumbnailId !== thumbnailId) {
     thumbnailStore.delete(previous.thumbnailId);
@@ -315,9 +277,7 @@ function putIntoMemory(book: BookWithThumbnail) {
 
 export async function saveStoredBook(book: BookWithThumbnail) {
   return enqueueWrite(async () => {
-    const saved = !supportsIndexedDb()
-      ? putIntoMemory(book)
-      : await putIntoIndexedDb(book);
+    const saved = !supportsIndexedDb() ? putIntoMemory(book) : await putIntoIndexedDb(book);
     publishStoredBookChange();
     return saved;
   });
@@ -325,15 +285,10 @@ export async function saveStoredBook(book: BookWithThumbnail) {
 
 async function deleteFromIndexedDb(bookId: string) {
   const db = await openDatabase();
-  const transaction = db.transaction(
-    [BOOKS_STORE, THUMBNAILS_STORE],
-    "readwrite",
-  );
+  const transaction = db.transaction([BOOKS_STORE, THUMBNAILS_STORE], 'readwrite');
   const bookStore = transaction.objectStore(BOOKS_STORE);
   const thumbnailStore = transaction.objectStore(THUMBNAILS_STORE);
-  const existing = (await requestToPromise(bookStore.get(bookId))) as
-    | BookRecord
-    | undefined;
+  const existing = (await requestToPromise(bookStore.get(bookId))) as BookRecord | undefined;
 
   if (existing?.thumbnailId) {
     thumbnailStore.delete(existing.thumbnailId);
@@ -364,10 +319,7 @@ export async function deleteStoredBook(bookId: string) {
 
 async function replaceIntoIndexedDb(books: BookWithThumbnail[]) {
   const db = await openDatabase();
-  const transaction = db.transaction(
-    [BOOKS_STORE, THUMBNAILS_STORE, METADATA_STORE],
-    "readwrite",
-  );
+  const transaction = db.transaction([BOOKS_STORE, THUMBNAILS_STORE, METADATA_STORE], 'readwrite');
   const bookStore = transaction.objectStore(BOOKS_STORE);
   const thumbnailStore = transaction.objectStore(THUMBNAILS_STORE);
   const metadataStore = transaction.objectStore(METADATA_STORE);
@@ -407,9 +359,7 @@ async function replaceIntoIndexedDb(books: BookWithThumbnail[]) {
   return sortBooks(
     books.map((book) => ({
       ...book,
-      thumbnailId: book.thumbnailDataUrl
-        ? (book.thumbnailId ?? `thumbnail:${book.id}`)
-        : undefined,
+      thumbnailId: book.thumbnailDataUrl ? (book.thumbnailId ?? `thumbnail:${book.id}`) : undefined,
       thumbnailDataUrl: book.thumbnailDataUrl ?? null,
     })),
   );
@@ -450,10 +400,10 @@ export function subscribeToStoredBookChanges(onChange: () => void) {
   if (!channel) return () => undefined;
 
   const listener = (event: MessageEvent<{ type?: string }>) => {
-    if (event.data?.type === "books-changed") onChange();
+    if (event.data?.type === 'books-changed') onChange();
   };
-  channel.addEventListener("message", listener);
-  return () => channel.removeEventListener("message", listener);
+  channel.addEventListener('message', listener);
+  return () => channel.removeEventListener('message', listener);
 }
 
 export function resetStoredBooksForTests() {
@@ -476,9 +426,8 @@ export async function resetStoredDatabaseForTests() {
   await new Promise<void>((resolve, reject) => {
     const request = indexedDB.deleteDatabase(DB_NAME);
     request.onsuccess = () => resolve();
-    request.onerror = () =>
-      reject(request.error ?? new Error("Failed to reset IndexedDB"));
-    request.onblocked = () => reject(new Error("IndexedDB reset was blocked"));
+    request.onerror = () => reject(request.error ?? new Error('Failed to reset IndexedDB'));
+    request.onblocked = () => reject(new Error('IndexedDB reset was blocked'));
   });
 }
 

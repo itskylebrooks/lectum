@@ -89,7 +89,10 @@ export function buildFinishedBookStats(books: BookWithThumbnail[]) {
   for (const book of finished) {
     perMonth.set(monthKey(book.dateFinished), (perMonth.get(monthKey(book.dateFinished)) ?? 0) + 1);
     perYear.set(yearKey(book.dateFinished), (perYear.get(yearKey(book.dateFinished)) ?? 0) + 1);
-    perDecade.set(decadeKey(book.publicationYear), (perDecade.get(decadeKey(book.publicationYear)) ?? 0) + 1);
+    perDecade.set(
+      decadeKey(book.publicationYear),
+      (perDecade.get(decadeKey(book.publicationYear)) ?? 0) + 1,
+    );
   }
 
   return {
@@ -119,9 +122,13 @@ export function buildFinishedBookStats(books: BookWithThumbnail[]) {
   };
 }
 
-export function getBooksFinishedThisYear(books: BookWithThumbnail[], year = new Date().getFullYear()) {
+export function getBooksFinishedThisYear(
+  books: BookWithThumbnail[],
+  year = new Date().getFullYear(),
+) {
   const yearPrefix = String(year);
-  return selectFinishedBooks(books).filter((book) => book.dateFinished.startsWith(yearPrefix)).length;
+  return selectFinishedBooks(books).filter((book) => book.dateFinished.startsWith(yearPrefix))
+    .length;
 }
 
 export function getMostRecentFinishedBook(books: BookWithThumbnail[]) {

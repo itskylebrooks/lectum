@@ -1,24 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
 
 // Detect scroll direction and manage smart sticky visibility on mobile.
 export const useSmartSticky = (pathname?: string) => {
   const [isVisible, setIsVisible] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const lastScrollY = useRef(0);
-  const lastDirection = useRef<"up" | "down" | null>(null);
+  const lastDirection = useRef<'up' | 'down' | null>(null);
   const accumulatedDelta = useRef(0);
   const headerRef = useRef<HTMLElement>(null);
   // Lock scroll handling briefly after navigation to prevent jumping.
   const isNavigating = useRef(false);
 
   useEffect(() => {
-    if (
-      typeof window === "undefined" ||
-      typeof window.matchMedia !== "function"
-    )
-      return;
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
 
-    const mediaQuery = window.matchMedia("(max-width: 768px)");
+    const mediaQuery = window.matchMedia('(max-width: 768px)');
 
     const handleMediaChange = (event: MediaQueryListEvent | MediaQueryList) => {
       setIsMobile(event.matches);
@@ -29,9 +25,9 @@ export const useSmartSticky = (pathname?: string) => {
 
     handleMediaChange(mediaQuery);
     if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener("change", handleMediaChange);
+      mediaQuery.addEventListener('change', handleMediaChange);
       return () => {
-        mediaQuery.removeEventListener("change", handleMediaChange);
+        mediaQuery.removeEventListener('change', handleMediaChange);
       };
     }
 
@@ -43,7 +39,7 @@ export const useSmartSticky = (pathname?: string) => {
 
   // Expand tab bar when route changes and lock scroll handling briefly.
   useEffect(() => {
-    if (!(pathname && isMobile) || typeof window === "undefined") return;
+    if (!(pathname && isMobile) || typeof window === 'undefined') return;
 
     isNavigating.current = true;
 
@@ -64,7 +60,7 @@ export const useSmartSticky = (pathname?: string) => {
   }, [pathname, isMobile]);
 
   useEffect(() => {
-    if (!isMobile || typeof window === "undefined") return;
+    if (!isMobile || typeof window === 'undefined') return;
 
     let ticking = false;
     const TOP_THRESHOLD = 40;
@@ -90,7 +86,7 @@ export const useSmartSticky = (pathname?: string) => {
           return;
         }
 
-        const direction: "up" | "down" = delta > 0 ? "down" : "up";
+        const direction: 'up' | 'down' = delta > 0 ? 'down' : 'up';
         if (direction !== lastDirection.current) {
           accumulatedDelta.current = 0;
           lastDirection.current = direction;
@@ -101,16 +97,10 @@ export const useSmartSticky = (pathname?: string) => {
         if (currentScrollY < TOP_THRESHOLD) {
           setIsVisible(true);
           accumulatedDelta.current = 0;
-        } else if (
-          direction === "down" &&
-          accumulatedDelta.current > HIDE_THRESHOLD
-        ) {
+        } else if (direction === 'down' && accumulatedDelta.current > HIDE_THRESHOLD) {
           setIsVisible(false);
           accumulatedDelta.current = 0;
-        } else if (
-          direction === "up" &&
-          accumulatedDelta.current > SHOW_THRESHOLD
-        ) {
+        } else if (direction === 'up' && accumulatedDelta.current > SHOW_THRESHOLD) {
           setIsVisible(true);
           accumulatedDelta.current = 0;
         }
@@ -122,8 +112,8 @@ export const useSmartSticky = (pathname?: string) => {
       ticking = true;
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, [isMobile]);
 
   return { isVisible, headerRef, isMobile };

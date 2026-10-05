@@ -1,16 +1,16 @@
-export type ThemeMode = "system" | "light" | "dark";
-export type DateFormatMode = "DMY" | "MDY";
-export type BookFormat = "print" | "digital" | "audiobook";
-export type BookCategory = "fiction" | "non-fiction";
-export type BookRating = "loved" | "liked" | "mixed" | "disliked" | "abandoned";
-export type BookFormStatus = "next" | "reading";
+export type ThemeMode = 'system' | 'light' | 'dark';
+export type DateFormatMode = 'DMY' | 'MDY';
+export type BookFormat = 'print' | 'digital' | 'audiobook';
+export type BookCategory = 'fiction' | 'non-fiction';
+export type BookRating = 'loved' | 'liked' | 'mixed' | 'disliked' | 'abandoned';
+export type BookFormStatus = 'next' | 'reading';
 export type LibrarySort =
-  | "finishedDesc"
-  | "finishedAsc"
-  | "title"
-  | "author"
-  | "publicationYearDesc"
-  | "publicationYearAsc";
+  | 'finishedDesc'
+  | 'finishedAsc'
+  | 'title'
+  | 'author'
+  | 'publicationYearDesc'
+  | 'publicationYearAsc';
 
 interface BookRecordFields {
   id: string;
@@ -42,8 +42,7 @@ type FinishedBookState = {
   rating: BookRating;
 };
 
-export type BookRecord = BookRecordFields &
-  (NextBookState | ReadingBookState | FinishedBookState);
+export type BookRecord = BookRecordFields & (NextBookState | ReadingBookState | FinishedBookState);
 
 export type BookWithThumbnail = BookRecord & {
   thumbnailDataUrl?: string | null;
@@ -76,7 +75,7 @@ export interface LectumSettings {
 }
 
 export interface LectumExportV1 {
-  app: "lectum";
+  app: 'lectum';
   version: string;
   exportedAt: string;
   settings: LectumSettings;

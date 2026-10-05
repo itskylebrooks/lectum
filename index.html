@@ -12,22 +12,11 @@
     />
     <link rel="canonical" href="https://lectum.wiki/" />
     <meta property="og:title" content="Lectum" />
-    <meta
-      property="og:description"
-      content="A minimalist reading tracker. Available as a PWA."
-    />
+    <meta property="og:description" content="A minimalist reading tracker. Available as a PWA." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://lectum.wiki/" />
-    <meta
-      name="theme-color"
-      content="#ffffff"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#000000"
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -44,21 +33,18 @@
     <script>
       (function () {
         try {
-          var STORAGE_KEY = "lectum-theme";
-          var mq =
-            window.matchMedia &&
-            window.matchMedia("(prefers-color-scheme: dark)");
+          var STORAGE_KEY = 'lectum-theme';
+          var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
 
           function apply(theme) {
-            var t = theme || localStorage.getItem(STORAGE_KEY) || "system";
-            if (t === "dark") {
-              document.documentElement.classList.add("dark");
-            } else if (t === "light") {
-              document.documentElement.classList.remove("dark");
+            var t = theme || localStorage.getItem(STORAGE_KEY) || 'system';
+            if (t === 'dark') {
+              document.documentElement.classList.add('dark');
+            } else if (t === 'light') {
+              document.documentElement.classList.remove('dark');
             } else {
-              if (mq && mq.matches)
-                document.documentElement.classList.add("dark");
-              else document.documentElement.classList.remove("dark");
+              if (mq && mq.matches) document.documentElement.classList.add('dark');
+              else document.documentElement.classList.remove('dark');
             }
           }
 
@@ -66,17 +52,17 @@
 
           if (mq) {
             var onChange = function (e) {
-              var t = localStorage.getItem(STORAGE_KEY) || "system";
-              if (t === "system") {
-                if (e.matches) document.documentElement.classList.add("dark");
-                else document.documentElement.classList.remove("dark");
+              var t = localStorage.getItem(STORAGE_KEY) || 'system';
+              if (t === 'system') {
+                if (e.matches) document.documentElement.classList.add('dark');
+                else document.documentElement.classList.remove('dark');
               }
             };
-            if (mq.addEventListener) mq.addEventListener("change", onChange);
+            if (mq.addEventListener) mq.addEventListener('change', onChange);
             else if (mq.addListener) mq.addListener(onChange);
           }
 
-          window.addEventListener("storage", function (e) {
+          window.addEventListener('storage', function (e) {
             if (e.key === STORAGE_KEY) apply(e.newValue);
           });
         } catch (err) {}

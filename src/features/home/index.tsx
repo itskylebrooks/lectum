@@ -1,9 +1,9 @@
-import BookDetailsModal from "@/shared/components/books/BookDetailsModal";
-import BookThumbnailCard from "@/shared/components/books/BookThumbnailCard";
-import { useBookUiStore } from "@/shared/store/bookUi";
-import { useBookStore } from "@/shared/store/books";
-import { selectNextBooks, selectReadingBooks } from "@/shared/utils/stats";
-import { useState } from "react";
+import BookDetailsModal from '@/shared/components/books/BookDetailsModal';
+import BookThumbnailCard from '@/shared/components/books/BookThumbnailCard';
+import { useBookUiStore } from '@/shared/store/bookUi';
+import { useBookStore } from '@/shared/store/books';
+import { selectNextBooks, selectReadingBooks } from '@/shared/utils/stats';
+import { useState } from 'react';
 
 export default function Home() {
   const books = useBookStore((state) => state.books);
@@ -28,9 +28,7 @@ export default function Home() {
 
         {readingBooks.length === 0 ? (
           <div className="rounded-2xl border border-subtle bg-surface p-8 text-center">
-            <p className="text-lg font-medium text-strong">
-              Nothing marked as reading yet.
-            </p>
+            <p className="text-lg font-medium text-strong">Nothing marked as reading yet.</p>
           </div>
         ) : (
           <div className="grid w-full grid-cols-2 justify-items-center gap-2 sm:mx-auto sm:max-w-[46rem] sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
@@ -52,9 +50,7 @@ export default function Home() {
 
         {nextBooks.length === 0 ? (
           <div className="rounded-2xl border border-subtle bg-surface p-8 text-center">
-            <p className="text-lg font-medium text-strong">
-              Nothing waiting in your next list.
-            </p>
+            <p className="text-lg font-medium text-strong">Nothing waiting in your next list.</p>
           </div>
         ) : (
           <div className="grid w-full grid-cols-2 justify-items-center gap-2 sm:mx-auto sm:max-w-[46rem] sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">

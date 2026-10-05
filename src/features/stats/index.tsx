@@ -1,35 +1,16 @@
-import StatCard from "@/shared/components/layout/StatCard";
-import { useBookStore } from "@/shared/store/books";
+import StatCard from '@/shared/components/layout/StatCard';
+import { useBookStore } from '@/shared/store/books';
 import {
   formatBookCategoryLabel,
   formatBookFormatLabel,
   formatBookRatingLabel,
-} from "@/shared/utils/bookPresentation";
-import { formatMonthLabel } from "@/shared/utils/date";
-import { buildFinishedBookStats } from "@/shared/utils/stats";
-import {
-  BookOpen,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  Users,
-} from "lucide-react";
-import { useMemo, useState } from "react";
+} from '@/shared/utils/bookPresentation';
+import { formatMonthLabel } from '@/shared/utils/date';
+import { buildFinishedBookStats } from '@/shared/utils/stats';
+import { BookOpen, CalendarDays, ChevronLeft, ChevronRight, Users } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
-const MONTH_KEYS = [
-  "01",
-  "02",
-  "03",
-  "04",
-  "05",
-  "06",
-  "07",
-  "08",
-  "09",
-  "10",
-  "11",
-  "12",
-];
+const MONTH_KEYS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
 
 function BarList({
   items,
@@ -45,7 +26,7 @@ function BarList({
   const max = Math.max(...items.map((item) => item.count), 1);
 
   return (
-    <div className={compact ? "space-y-2.5" : "space-y-3"}>
+    <div className={compact ? 'space-y-2.5' : 'space-y-3'}>
       {items.map((item) => (
         <div key={item.label}>
           <div className="mb-1 flex items-center justify-between text-sm text-muted">
@@ -53,11 +34,9 @@ function BarList({
             <span>{item.count}</span>
           </div>
           {showBars ? (
-            <div
-              className={`${compact ? "h-1.5" : "h-2"} rounded-full bg-progress-track`}
-            >
+            <div className={`${compact ? 'h-1.5' : 'h-2'} rounded-full bg-progress-track`}>
               <div
-                className={`${compact ? "h-1.5" : "h-2"} rounded-full bg-progress`}
+                className={`${compact ? 'h-1.5' : 'h-2'} rounded-full bg-progress`}
                 style={{ width: `${(item.count / max) * 100}%` }}
               />
             </div>
@@ -68,25 +47,17 @@ function BarList({
   );
 }
 
-function MonthColumnChart({
-  items,
-}: {
-  items: { label: string; count: number }[];
-}) {
+function MonthColumnChart({ items }: { items: { label: string; count: number }[] }) {
   const max = Math.max(...items.map((item) => item.count), 1);
 
   return (
     <div className="grid grid-cols-12 gap-2">
       {items.map((item) => {
-        const monthLabel = formatMonthLabel(item.label).split(" ")[0];
-        const heightPercent =
-          item.count === 0 ? 0 : Math.max((item.count / max) * 100, 8);
+        const monthLabel = formatMonthLabel(item.label).split(' ')[0];
+        const heightPercent = item.count === 0 ? 0 : Math.max((item.count / max) * 100, 8);
 
         return (
-          <div
-            key={item.label}
-            className="flex min-w-0 flex-col items-center gap-1"
-          >
+          <div key={item.label} className="flex min-w-0 flex-col items-center gap-1">
             <div className="relative h-36 w-full">
               {item.count > 0 ? (
                 <>
@@ -115,24 +86,16 @@ function MonthColumnChart({
   );
 }
 
-function DecadeColumnChart({
-  items,
-}: {
-  items: { label: string; count: number }[];
-}) {
+function DecadeColumnChart({ items }: { items: { label: string; count: number }[] }) {
   const max = Math.max(...items.map((item) => item.count), 1);
 
   return (
     <div className="grid grid-cols-5 gap-2 lg:grid-cols-10">
       {items.map((item) => {
-        const heightPercent =
-          item.count === 0 ? 0 : Math.max((item.count / max) * 100, 8);
+        const heightPercent = item.count === 0 ? 0 : Math.max((item.count / max) * 100, 8);
 
         return (
-          <div
-            key={item.label}
-            className="flex min-w-0 flex-col items-center gap-1"
-          >
+          <div key={item.label} className="flex min-w-0 flex-col items-center gap-1">
             <div className="relative h-36 w-full">
               {item.count > 0 ? (
                 <>
@@ -169,12 +132,9 @@ export default function StatsPage() {
     () => stats.perYear.map((item) => Number(item.label)).sort((a, b) => a - b),
     [stats.perYear],
   );
-  const latestYear =
-    availableYears[availableYears.length - 1] ?? new Date().getFullYear();
+  const latestYear = availableYears[availableYears.length - 1] ?? new Date().getFullYear();
   const [requestedYear, setSelectedYear] = useState<number>(latestYear);
-  const selectedYear = availableYears.includes(requestedYear)
-    ? requestedYear
-    : latestYear;
+  const selectedYear = availableYears.includes(requestedYear) ? requestedYear : latestYear;
 
   const monthCountByLabel = useMemo(
     () => new Map(stats.perMonth.map((item) => [item.label, item.count])),
@@ -192,13 +152,11 @@ export default function StatsPage() {
   }, [monthCountByLabel, selectedYear]);
 
   const selectedYearTotal =
-    stats.perYear.find((item) => Number(item.label) === selectedYear)?.count ??
-    0;
+    stats.perYear.find((item) => Number(item.label) === selectedYear)?.count ?? 0;
   const selectedYearIndex = availableYears.indexOf(selectedYear);
   const currentYear = new Date().getFullYear();
   const finishedThisYear =
-    stats.perYear.find((item) => Number(item.label) === currentYear)?.count ??
-    0;
+    stats.perYear.find((item) => Number(item.label) === currentYear)?.count ?? 0;
 
   const centuryGroups = useMemo(() => {
     const groups = new Map<number, { label: string; count: number }[]>();
@@ -215,9 +173,7 @@ export default function StatsPage() {
     return [...groups.entries()]
       .map(([century, items]) => ({
         century,
-        items: items.sort((left, right) =>
-          left.label.localeCompare(right.label),
-        ),
+        items: items.sort((left, right) => left.label.localeCompare(right.label)),
       }))
       .sort((left, right) => left.century - right.century);
   }, [stats.decadeSpread]);
@@ -226,30 +182,22 @@ export default function StatsPage() {
   const latestCentury =
     availableCenturies[availableCenturies.length - 1] ??
     Math.floor(new Date().getFullYear() / 100) * 100;
-  const [requestedCentury, setSelectedCentury] =
-    useState<number>(latestCentury);
+  const [requestedCentury, setSelectedCentury] = useState<number>(latestCentury);
   const selectedCentury = availableCenturies.includes(requestedCentury)
     ? requestedCentury
     : latestCentury;
 
   const selectedCenturyIndex = availableCenturies.indexOf(selectedCentury);
   const selectedCenturyItems =
-    centuryGroups.find((group) => group.century === selectedCentury)?.items ??
-    [];
-  const selectedCenturyTotal = selectedCenturyItems.reduce(
-    (sum, item) => sum + item.count,
-    0,
-  );
+    centuryGroups.find((group) => group.century === selectedCentury)?.items ?? [];
+  const selectedCenturyTotal = selectedCenturyItems.reduce((sum, item) => sum + item.count, 0);
 
   if (stats.finished.length === 0) {
     return (
       <div className="mt-4 rounded-2xl border border-subtle bg-surface p-8 text-center">
-        <p className="text-lg font-medium text-strong">
-          Stats appear once you finish books.
-        </p>
+        <p className="text-lg font-medium text-strong">Stats appear once you finish books.</p>
         <p className="mt-2 text-sm text-muted">
-          Lectum keeps the stats honest by only counting books with a finish
-          date and rating.
+          Lectum keeps the stats honest by only counting books with a finish date and rating.
         </p>
       </div>
     );
@@ -258,21 +206,13 @@ export default function StatsPage() {
   return (
     <div className="mt-4 space-y-4">
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard
-          label="Finished books"
-          value={stats.finished.length}
-          icon={BookOpen}
-        />
+        <StatCard label="Finished books" value={stats.finished.length} icon={BookOpen} />
         <StatCard
           label={`Finished in ${currentYear}`}
           value={finishedThisYear}
           icon={CalendarDays}
         />
-        <StatCard
-          label="Top author"
-          value={stats.topAuthors[0]?.author ?? "—"}
-          icon={Users}
-        />
+        <StatCard label="Top author" value={stats.topAuthors[0]?.author ?? '—'} icon={Users} />
       </section>
 
       <section className="grid gap-4">
@@ -286,8 +226,7 @@ export default function StatsPage() {
                 type="button"
                 aria-label="Previous year"
                 onClick={() => {
-                  if (selectedYearIndex > 0)
-                    setSelectedYear(availableYears[selectedYearIndex - 1]);
+                  if (selectedYearIndex > 0) setSelectedYear(availableYears[selectedYearIndex - 1]);
                 }}
                 disabled={selectedYearIndex <= 0}
                 className="rounded-xl border border-subtle p-1 hover-nonaccent disabled:cursor-not-allowed disabled:opacity-40"
@@ -302,10 +241,7 @@ export default function StatsPage() {
                   if (selectedYearIndex < availableYears.length - 1)
                     setSelectedYear(availableYears[selectedYearIndex + 1]);
                 }}
-                disabled={
-                  selectedYearIndex < 0 ||
-                  selectedYearIndex >= availableYears.length - 1
-                }
+                disabled={selectedYearIndex < 0 || selectedYearIndex >= availableYears.length - 1}
                 className="rounded-xl border border-subtle p-1 hover-nonaccent disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -331,16 +267,12 @@ export default function StatsPage() {
           <h2 className="text-lg font-semibold text-strong">Ratings</h2>
           <div className="mt-4">
             <BarList
-              items={Object.entries(stats.ratingDistribution).map(
-                ([label, count]) => ({
-                  label,
-                  count,
-                }),
-              )}
+              items={Object.entries(stats.ratingDistribution).map(([label, count]) => ({
+                label,
+                count,
+              }))}
               formatLabel={(label) =>
-                formatBookRatingLabel(
-                  label as Parameters<typeof formatBookRatingLabel>[0],
-                )
+                formatBookRatingLabel(label as Parameters<typeof formatBookRatingLabel>[0])
               }
               compact
             />
@@ -350,16 +282,12 @@ export default function StatsPage() {
           <h2 className="text-lg font-semibold text-strong">Categories</h2>
           <div className="mt-4">
             <BarList
-              items={Object.entries(stats.categoryBreakdown).map(
-                ([label, count]) => ({
-                  label,
-                  count,
-                }),
-              )}
+              items={Object.entries(stats.categoryBreakdown).map(([label, count]) => ({
+                label,
+                count,
+              }))}
               formatLabel={(label) =>
-                formatBookCategoryLabel(
-                  label as Parameters<typeof formatBookCategoryLabel>[0],
-                )
+                formatBookCategoryLabel(label as Parameters<typeof formatBookCategoryLabel>[0])
               }
               compact
             />
@@ -369,16 +297,12 @@ export default function StatsPage() {
           <h2 className="text-lg font-semibold text-strong">Formats</h2>
           <div className="mt-4">
             <BarList
-              items={Object.entries(stats.formatBreakdown).map(
-                ([label, count]) => ({
-                  label,
-                  count,
-                }),
-              )}
+              items={Object.entries(stats.formatBreakdown).map(([label, count]) => ({
+                label,
+                count,
+              }))}
               formatLabel={(label) =>
-                formatBookFormatLabel(
-                  label as Parameters<typeof formatBookFormatLabel>[0],
-                )
+                formatBookFormatLabel(label as Parameters<typeof formatBookFormatLabel>[0])
               }
               compact
             />
@@ -388,15 +312,10 @@ export default function StatsPage() {
 
       <section className="grid gap-4">
         <div className="rounded-[1.75rem] border border-subtle bg-surface p-5">
-          <h2 className="text-lg font-semibold text-strong">
-            Most-read authors
-          </h2>
+          <h2 className="text-lg font-semibold text-strong">Most-read authors</h2>
           <div className="mt-4 space-y-3 text-sm text-muted">
             {stats.topAuthors.map((author) => (
-              <div
-                key={author.author}
-                className="flex items-center justify-between"
-              >
+              <div key={author.author} className="flex items-center justify-between">
                 <span className="text-strong">{author.author}</span>
                 <span>{author.count}</span>
               </div>
@@ -417,30 +336,23 @@ export default function StatsPage() {
                 aria-label="Previous hundred years"
                 onClick={() => {
                   if (selectedCenturyIndex > 0)
-                    setSelectedCentury(
-                      availableCenturies[selectedCenturyIndex - 1],
-                    );
+                    setSelectedCentury(availableCenturies[selectedCenturyIndex - 1]);
                 }}
                 disabled={selectedCenturyIndex <= 0}
                 className="rounded-xl border border-subtle p-1 hover-nonaccent disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              <span className="tabular-nums text-strong">
-                {selectedCentury}
-              </span>
+              <span className="tabular-nums text-strong">{selectedCentury}</span>
               <button
                 type="button"
                 aria-label="Next hundred years"
                 onClick={() => {
                   if (selectedCenturyIndex < availableCenturies.length - 1)
-                    setSelectedCentury(
-                      availableCenturies[selectedCenturyIndex + 1],
-                    );
+                    setSelectedCentury(availableCenturies[selectedCenturyIndex + 1]);
                 }}
                 disabled={
-                  selectedCenturyIndex < 0 ||
-                  selectedCenturyIndex >= availableCenturies.length - 1
+                  selectedCenturyIndex < 0 || selectedCenturyIndex >= availableCenturies.length - 1
                 }
                 className="rounded-xl border border-subtle p-1 hover-nonaccent disabled:cursor-not-allowed disabled:opacity-40"
               >
