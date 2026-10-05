@@ -19,11 +19,13 @@ export default defineConfig(({ command }) => {
             cert: fs.readFileSync(certPath),
           };
         }
-        // Fallback to built-in (untrusted) TLS if cert files are missing
-        console.warn(
-          "\x1b[33m[dev] HTTPS certs not found in ./certs — falling back to untrusted self-signed HTTPS. Run `pnpm run gen:certs` to create trusted certs.\x1b[0m",
-        );
-        return true;
+        // Vite has no built-in self-signed TLS: without cert files, serve plain HTTP.
+        if (isDev) {
+          console.warn(
+            "\x1b[33m[dev] HTTPS certs not found in ./certs — serving over HTTP. Run `pnpm run gen:certs` to create trusted certs.\x1b[0m",
+          );
+        }
+        return undefined;
       })(),
     },
     plugins: [
