@@ -128,7 +128,7 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
   }, [beginClose, open]);
 
   async function handleShare() {
-    const shareUrl = 'https://lectum.wiki/';
+    const shareUrl = 'https://lectum.brooks.tools/';
     try {
       const shareData: ShareData = {
         title: 'Lectum',
@@ -613,7 +613,7 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
                 </div>
                 <div className="mt-0.5 flex items-center justify-center gap-3 whitespace-nowrap">
                   <a
-                    href="https://lectum.wiki/imprint"
+                    href="https://lectum.brooks.tools/imprint"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline inline-block leading-tight relative z-10"
@@ -621,7 +621,7 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
                     Imprint
                   </a>
                   <a
-                    href="https://lectum.wiki/privacy"
+                    href="https://lectum.brooks.tools/privacy"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline inline-block leading-tight relative z-10"
@@ -629,7 +629,7 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
                     Privacy Policy
                   </a>
                   <a
-                    href="https://lectum.wiki/license"
+                    href="https://lectum.brooks.tools/license"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline inline-block leading-tight relative z-10"
@@ -643,7 +643,7 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
                 <div />
                 <div className="grid h-10 w-full place-items-center">
                   <a
-                    href="https://lectum.wiki/"
+                    href="https://lectum.brooks.tools/"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Open Lectum website"
