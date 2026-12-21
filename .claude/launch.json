@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "lectum",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["exec", "vite", "--port", "5173", "--strictPort"],
+      "port": 5173,
+      "url": "https://localhost:5173"
+    }
+  ]
+}

@@ -83,7 +83,7 @@ export default function App() {
     : null;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-24 sm:pb-6">
+    <div className="app-container mx-auto max-w-3xl px-4 pb-24 sm:pb-6">
       <AppHeader />
 
       {libraryStatus === 'error' && !books.length ? (

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { CheckIcon, CloseIcon, TrashIcon } from '@/shared/components/icons/DrawnIcons';
 
 interface ConfirmModalProps {
   open: boolean;
@@ -95,7 +96,7 @@ export default function ConfirmModal({
     >
       <div className="flex-[4] min-h-[40px] pointer-events-none" />
       <div
-        className={`w-full max-w-sm rounded-2xl ring-1 ring-black/5 dark:ring-neutral-700/5 border border-subtle p-5 relative transition-all duration-200 ${closing || entering ? 'opacity-0 scale-[0.95] translate-y-1' : 'opacity-100 scale-100 translate-y-0'} bg-surface-elevated`}
+        className={`relative w-full max-w-sm rounded-2xl border border-subtle p-6 shadow-elevated transition-all duration-200 ${closing || entering ? 'opacity-0 scale-[0.95] translate-y-1' : 'opacity-100 scale-100 translate-y-0'} bg-surface-elevated`}
         onClick={(e) => {
           e.stopPropagation();
         }}
@@ -105,29 +106,31 @@ export default function ConfirmModal({
       >
         <h2
           id="confirm-title"
-          className="text-base font-semibold text-neutral-900 dark:text-neutral-100"
+          className="font-display text-xl font-semibold leading-snug text-strong"
         >
           {displayTitle}
         </h2>
         {displayMessage ? (
-          <div className="mt-2 text-sm text-neutral-700 dark:text-neutral-300">
-            {displayMessage}
-          </div>
+          <div className="mt-2 text-[0.95rem] leading-relaxed text-muted">{displayMessage}</div>
         ) : null}
         {error ? <p className="mt-3 text-sm text-danger">{error}</p> : null}
 
-        <div className="mt-5 flex items-center justify-end gap-2">
+        <div className="mt-6 flex items-center justify-end gap-3">
           <button
-            className="rounded-md border border-subtle px-3 py-2 text-sm font-medium bg-surface text-strong hover-nonaccent"
+            type="button"
+            className="pencil-ring grid h-11 w-11 place-items-center rounded-full text-strong transition hover:text-accent"
             onClick={() => {
               if (!closing && !submitting) onClose();
             }}
             disabled={submitting}
+            aria-label={displayCancelLabel}
+            title={displayCancelLabel}
           >
-            {displayCancelLabel}
+            <CloseIcon className="h-[18px] w-[18px]" />
           </button>
           <button
-            className={`rounded-md px-3 py-2 text-sm font-medium ${destructive ? 'bg-danger hover:bg-danger-soft text-inverse' : confirmVariant === 'success' ? 'bg-success text-inverse hover:bg-success-soft' : 'bg-accent text-inverse hover:bg-accent-soft'}`}
+            type="button"
+            className={`grid h-11 w-11 place-items-center rounded-full text-inverse transition hover:opacity-85 disabled:opacity-60 ${destructive ? 'bg-danger' : confirmVariant === 'success' ? 'bg-success' : 'bg-accent'}`}
             onClick={async () => {
               if (closing || submitting) return;
               setSubmitting(true);
@@ -141,8 +144,14 @@ export default function ConfirmModal({
               }
             }}
             disabled={submitting}
+            aria-label={displayConfirmLabel}
+            title={displayConfirmLabel}
           >
-            {submitting ? 'Working…' : displayConfirmLabel}
+            {destructive ? (
+              <TrashIcon className="h-[18px] w-[18px]" />
+            ) : (
+              <CheckIcon className="h-5 w-5" />
+            )}
           </button>
         </div>
       </div>

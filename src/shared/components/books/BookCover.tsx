@@ -1,5 +1,3 @@
-import useThemeStore from '@/shared/store/theme';
-
 interface BookCoverProps {
   title: string;
   author: string;
@@ -8,147 +6,17 @@ interface BookCoverProps {
   className?: string;
 }
 
-const PLACEHOLDER_ACCENTS = [
-  {
-    light: {
-      bg: '#f3ece0',
-      border: '#b88f62',
-      title: '#472f18',
-      author: '#67452a',
-    },
-    dark: {
-      bg: '#2a2117',
-      border: '#9c7449',
-      title: '#f2dfc7',
-      author: '#dcc1a0',
-    },
-  },
-  {
-    light: {
-      bg: '#e5edf3',
-      border: '#7498b8',
-      title: '#1f3b52',
-      author: '#325773',
-    },
-    dark: {
-      bg: '#1a242d',
-      border: '#5f82a1',
-      title: '#d9e8f3',
-      author: '#b8cee0',
-    },
-  },
-  {
-    light: {
-      bg: '#e6efe5',
-      border: '#789e74',
-      title: '#234323',
-      author: '#376137',
-    },
-    dark: {
-      bg: '#1a2419',
-      border: '#638a5f',
-      title: '#d7e9d4',
-      author: '#b8d2b4',
-    },
-  },
-  {
-    light: {
-      bg: '#f3e6ea',
-      border: '#ba7f90',
-      title: '#572536',
-      author: '#773a4e',
-    },
-    dark: {
-      bg: '#281a1e',
-      border: '#996577',
-      title: '#f0d8df',
-      author: '#dcbbc6',
-    },
-  },
-  {
-    light: {
-      bg: '#ece8f3',
-      border: '#8b79b4',
-      title: '#3f2b60',
-      author: '#573d7f',
-    },
-    dark: {
-      bg: '#221b2b',
-      border: '#725f9b',
-      title: '#e7dcf3',
-      author: '#d1c2e8',
-    },
-  },
-  {
-    light: {
-      bg: '#e3eff1',
-      border: '#6fa0aa',
-      title: '#1e4a4f',
-      author: '#2f6a71',
-    },
-    dark: {
-      bg: '#182427',
-      border: '#5b8a93',
-      title: '#d4e7ea',
-      author: '#b4d0d5',
-    },
-  },
-  {
-    light: {
-      bg: '#f2e6ee',
-      border: '#b27b9f',
-      title: '#57274c',
-      author: '#773866',
-    },
-    dark: {
-      bg: '#271922',
-      border: '#935f83',
-      title: '#edd8e7',
-      author: '#d8bed2',
-    },
-  },
-  {
-    light: {
-      bg: '#e5ecf2',
-      border: '#7693ad',
-      title: '#234059',
-      author: '#365f7d',
-    },
-    dark: {
-      bg: '#18222b',
-      border: '#617f99',
-      title: '#d8e6f2',
-      author: '#bbcee0',
-    },
-  },
-  {
-    light: {
-      bg: '#f4ebe1',
-      border: '#bd8b67',
-      title: '#4b301d',
-      author: '#6c4228',
-    },
-    dark: {
-      bg: '#2a2018',
-      border: '#9d6f4f',
-      title: '#f1decb',
-      author: '#ddc0a3',
-    },
-  },
-  {
-    light: {
-      bg: '#ececef',
-      border: '#8c95a5',
-      title: '#283142',
-      author: '#3c4960',
-    },
-    dark: {
-      bg: '#1a1d22',
-      border: '#697386',
-      title: '#dde2ea',
-      author: '#c2cad7',
-    },
-  },
+/** Cloth-bound cover colors for books without a cover image. Physical books
+ * look the same in any room light, so one set serves both themes. */
+const CLOTH_ACCENTS = [
+  { bg: '#8c2f2b', border: 'rgba(0,0,0,0.18)', title: '#f6e3da', author: '#ecd0c5' },
+  { bg: '#3d5a4c', border: 'rgba(0,0,0,0.18)', title: '#e4efe8', author: '#c9dccf' },
+  { bg: '#2b3d57', border: 'rgba(0,0,0,0.18)', title: '#dce6f3', author: '#bfcde1' },
+  { bg: '#c98f4a', border: 'rgba(0,0,0,0.14)', title: '#2a1a0c', author: '#3d2812' },
+  { bg: '#5c4a6e', border: 'rgba(0,0,0,0.18)', title: '#eee4f6', author: '#d8cbe6' },
+  { bg: '#e3d6bd', border: 'rgba(0,0,0,0.12)', title: '#2a2218', author: '#4a3d2a' },
+  { bg: '#43615f', border: 'rgba(0,0,0,0.18)', title: '#ddefed', author: '#c2dcd9' },
+  { bg: '#8c5a3c', border: 'rgba(0,0,0,0.18)', title: '#f7e6d8', author: '#ead2bf' },
 ] as const;
 
 function hashSeed(value: string) {
@@ -167,36 +35,34 @@ export default function BookCover({
   accentSeed,
   className = '',
 }: BookCoverProps) {
-  const theme = useThemeStore((state) => state.theme);
-
   if (thumbnailDataUrl) {
     return (
       <img
         src={thumbnailDataUrl}
         alt={`Cover for ${title} by ${author}`}
-        className={`h-28 w-20 rounded-2xl border border-subtle object-cover bg-subtle ${className}`.trim()}
+        className={`book-cover h-28 w-20 border border-subtle object-cover bg-subtle ${className}`.trim()}
       />
     );
   }
 
   const seed = accentSeed ?? `${title}:${author}`;
-  const paletteIndex = hashSeed(seed) % PLACEHOLDER_ACCENTS.length;
-  const palette = PLACEHOLDER_ACCENTS[paletteIndex]![theme];
+  const hash = hashSeed(seed);
+  const palette = CLOTH_ACCENTS[hash % CLOTH_ACCENTS.length]!;
 
   return (
     <div
-      className={`flex h-28 w-20 shrink-0 flex-col justify-center gap-1 rounded-2xl border p-3 ${className}`.trim()}
+      className={`book-cover flex h-28 w-20 shrink-0 flex-col justify-center gap-1 border p-3 ${className}`.trim()}
       style={{ backgroundColor: palette.bg, borderColor: palette.border }}
       aria-hidden="true"
     >
       <span
-        className="text-center text-[13px] font-semibold uppercase leading-tight tracking-wide"
+        className="book-cover-title text-center text-[13px] font-semibold uppercase leading-tight tracking-wide"
         style={{ color: palette.title }}
       >
         {title}
       </span>
       <span
-        className="text-center text-[11px] uppercase leading-tight tracking-wide"
+        className="book-cover-author text-center text-[11px] uppercase leading-tight tracking-wide"
         style={{ color: palette.author }}
       >
         {author}

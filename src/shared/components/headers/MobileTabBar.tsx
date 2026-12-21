@@ -1,7 +1,8 @@
+import DrawnOval from '@/shared/components/icons/DrawnOval';
 import { useMotionPreferences } from '@/shared/animations';
 import { useSmartSticky } from '@/shared/hooks/useSmartSticky';
 import { LayoutGroup, motion, type Transition } from 'framer-motion';
-import { ChartPie, Home, Library } from 'lucide-react';
+import { HomeIcon, LibraryIcon, StatsIcon } from '@/shared/components/icons/DrawnIcons';
 import { NavLink, useLocation } from 'react-router-dom';
 
 const tabs = [
@@ -9,11 +10,11 @@ const tabs = [
     id: 'library',
     to: '/library',
     label: 'Library',
-    icon: Library,
+    icon: LibraryIcon,
     end: false,
   },
-  { id: 'home', to: '/', label: 'Home', icon: Home, end: true },
-  { id: 'stats', to: '/stats', label: 'Stats', icon: ChartPie, end: false },
+  { id: 'home', to: '/', label: 'Home', icon: HomeIcon, end: true },
+  { id: 'stats', to: '/stats', label: 'Stats', icon: StatsIcon, end: false },
 ] as const;
 
 const COMPACT = { width: 56, gap: 6, paddingX: 6, paddingY: 6, height: 44 };
@@ -89,20 +90,14 @@ export default function MobileTabBar() {
                       transition={springExpand}
                     >
                       {isActive ? (
-                        <motion.span
-                          className="absolute inset-0 rounded-full bg-[var(--color-accent)]"
-                          initial={{ opacity: 0, scale: 0.8 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          exit={{ opacity: 0, scale: 0.8 }}
-                          transition={springExpand}
-                        />
+                        <DrawnOval className="-inset-x-[3px] -inset-y-px h-[calc(100%+2px)] w-[calc(100%+6px)]" />
                       ) : null}
 
                       <div className="relative z-10 w-full h-full flex items-center justify-center">
                         <motion.span
                           aria-hidden
                           className={`absolute inset-0 flex flex-col items-center justify-center pointer-events-none ${
-                            isActive ? 'text-inverse' : 'text-strong'
+                            isActive ? 'tab-label-active text-inverse' : 'text-strong'
                           }`}
                           initial={false}
                           animate={{ opacity: 1 }}

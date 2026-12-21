@@ -32,7 +32,7 @@ describe('FinishBookModal', () => {
     expect(screen.getAllByText('Liked').length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole('button', { name: 'Abandoned' }));
-    await user.click(screen.getByRole('button', { name: /save completion/i }));
+    await user.click(screen.getByRole('button', { name: /mark as finished/i }));
 
     expect(onSave).toHaveBeenCalledWith({
       dateFinished: expect.any(String),

@@ -10,7 +10,20 @@ import {
   MAX_IMPORT_BYTES,
   parseImportPayload,
 } from '@/shared/utils/dataTransfer';
-import { ChevronDown, Dot, Linkedin, Share2, SquareArrowOutUpRight, X } from 'lucide-react';
+import {
+  CloseIcon,
+  DownloadIcon,
+  EraserIcon,
+  ExternalLinkIcon,
+  LinkedinIcon,
+  MonitorIcon,
+  MoonIcon,
+  ShareIcon,
+  SunIcon,
+  SyncIcon,
+  UploadIcon,
+  CheckIcon,
+} from '@/shared/components/icons/DrawnIcons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -260,6 +273,14 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
 
   if (!visible) return null;
 
+  const themeOptions = [
+    { value: 'system', label: 'Match system', Icon: MonitorIcon },
+    { value: 'light', label: 'Light', Icon: SunIcon },
+    { value: 'dark', label: 'Dark', Icon: MoonIcon },
+  ] as const;
+  const iconButton =
+    'pencil-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-strong transition hover:text-accent disabled:cursor-not-allowed disabled:opacity-50';
+
   return createPortal(
     <div
       role="dialog"
@@ -270,7 +291,7 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
     >
       <div className="flex-[4] min-h-[40px] pointer-events-none" />
       <div
-        className={`w-full max-w-sm rounded-2xl bg-surface-elevated p-6 pt-3 shadow-elevated ring-1 ring-black/5 dark:ring-neutral-700/5 border border-subtle overflow-y-auto relative transition-all duration-200 ${closing || entering ? 'opacity-0 scale-[0.95] translate-y-1' : 'opacity-100 scale-100 translate-y-0'}`}
+        className={`relative w-full max-w-sm overflow-y-auto rounded-2xl border border-subtle bg-surface-elevated px-6 pt-5 shadow-elevated transition-all duration-200 ${closing || entering ? 'opacity-0 scale-[0.95] translate-y-1' : 'opacity-100 scale-100 translate-y-0'}`}
         style={{
           WebkitOverflowScrolling: 'touch',
           paddingBottom: 'max(env(safe-area-inset-bottom), 16px)',
@@ -278,227 +299,106 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
         }}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="-mx-6 px-6 pb-3 mb-2 border-b border-subtle">
-          <div className="grid grid-cols-3 items-center gap-2 h-12 relative">
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  void handleShare();
-                }}
-                className="grid h-10 w-full place-items-center rounded-lg border border-subtle text-muted hover-nonaccent transition"
-                aria-label="Share"
-                title="Share"
-              >
-                <Share2 className="h-4 w-4" />
-              </button>
-              <div />
-            </div>
-
-            <span
-              id="settings-title"
-              className="text-lg font-semibold tracking-wide text-strong text-center"
+        <div className="flex items-start justify-between gap-3">
+          <h2 id="settings-title" className="section-label !m-0 !text-2xl">
+            <span>Settings</span>
+          </h2>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                void handleShare();
+              }}
+              className={iconButton}
+              aria-label="Share Lectum"
+              title="Share Lectum"
             >
-              Settings
-            </span>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div />
-              <button
-                type="button"
-                onClick={beginClose}
-                className="grid h-10 w-full place-items-center rounded-lg border border-subtle text-muted hover-nonaccent transition"
-                aria-label="Close settings"
-                title="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+              <ShareIcon className="h-[18px] w-[18px]" />
+            </button>
+            <button
+              type="button"
+              onClick={beginClose}
+              className={iconButton}
+              aria-label="Close settings"
+              title="Close"
+            >
+              <CloseIcon className="h-[18px] w-[18px]" />
+            </button>
           </div>
         </div>
 
-        <div className="space-y-3 pt-1">
-          <div className="text-sm">
-            <div className="grid grid-cols-3 items-center gap-2">
-              <div>
-                <div className="text-sm font-semibold mb-0.5">THEME</div>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div />
-                <button
-                  type="button"
-                  onClick={() => setMode('system')}
-                  className={`grid h-10 w-full place-items-center rounded-lg border border-subtle transition ${isSystemTheme ? 'bg-accent text-inverse shadow-elevated' : 'text-muted hover-nonaccent'}`}
-                  aria-pressed={isSystemTheme}
-                  aria-label="System"
-                  title="System"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    className="h-5 w-5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+        <div className="mt-4">
+          <div className="settings-row">
+            <span id="settings-theme" className="settings-row-label">
+              Theme
+            </span>
+            <div
+              className="flex items-center gap-1"
+              role="radiogroup"
+              aria-labelledby="settings-theme"
+            >
+              {themeOptions.map(({ value, label, Icon }) => {
+                const selected =
+                  value === 'system' ? isSystemTheme : !isSystemTheme && mode === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    aria-label={label}
+                    title={label}
+                    onClick={() => setMode(value)}
+                    className="pencil-choice grid h-11 w-11 place-items-center rounded-full"
                   >
-                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-                    <path d="M8 21h8" />
-                    <path d="M12 17v4" />
-                  </svg>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 whitespace-nowrap">
-                <button
-                  type="button"
-                  onClick={() => setMode('light')}
-                  className={`grid h-10 w-full place-items-center rounded-lg border border-subtle transition ${!isSystemTheme && mode === 'light' ? 'bg-accent text-inverse shadow-elevated' : 'text-muted hover-nonaccent'}`}
-                  aria-pressed={!isSystemTheme && mode === 'light'}
-                  aria-label="Light"
-                  title="Light"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    className="h-5 w-5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2M12 20v2M20 12h2M2 12H0" />
-                    <path d="m17 17 1.5 1.5M5.5 5.5 7 7" />
-                    <path d="m17 7 1.5-1.5M5.5 18.5 7 17" />
-                  </svg>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setMode('dark')}
-                  className={`grid h-10 w-full place-items-center rounded-lg border border-subtle transition ${!isSystemTheme && mode === 'dark' ? 'bg-accent text-inverse shadow-elevated' : 'text-muted hover-nonaccent'}`}
-                  aria-pressed={!isSystemTheme && mode === 'dark'}
-                  aria-label="Dark"
-                  title="Dark"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    className="h-5 w-5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                  </svg>
-                </button>
-              </div>
+                    <Icon className="h-[19px] w-[19px]" />
+                  </button>
+                );
+              })}
             </div>
           </div>
-          <div className="border-t border-subtle" />
 
-          <div className="text-sm">
-            <div className="grid grid-cols-3 items-center gap-2">
-              <div className="col-span-2">
-                <div className="text-sm font-semibold mb-0.5">FORMAT</div>
-              </div>
-              <div className="relative w-full">
-                <select
-                  aria-label="Date format"
-                  className="appearance-none w-full rounded-lg border border-subtle bg-transparent px-3 h-10 pr-7 text-sm text-strong"
-                  value={dateFormat}
-                  onChange={(event) => setDateFormat(event.target.value as 'MDY' | 'DMY')}
+          <div className="settings-row">
+            <span id="settings-date" className="settings-row-label">
+              Dates
+            </span>
+            <div
+              className="flex items-center gap-1"
+              role="radiogroup"
+              aria-labelledby="settings-date"
+            >
+              {(
+                [
+                  { value: 'DMY', label: 'DD/MM' },
+                  { value: 'MDY', label: 'MM/DD' },
+                ] as const
+              ).map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={dateFormat === option.value}
+                  onClick={() => setDateFormat(option.value)}
+                  className="pencil-choice font-mono-ui h-11 rounded-full px-3 text-sm"
                 >
-                  <option value="MDY">MM/DD</option>
-                  <option value="DMY">DD/MM</option>
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
-              </div>
+                  {option.label}
+                </button>
+              ))}
             </div>
           </div>
-          <div className="border-t border-subtle" />
 
-          <div className="text-sm">
-            <div className="grid grid-cols-3 items-center gap-2">
-              <div className="col-span-2">
-                <div className="text-sm font-semibold mb-0.5">INSTALL APP</div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (isInstalled) return;
-                  if (canInstall) {
-                    void install();
-                  } else if (isMacSafari()) {
-                    setInstallHelpSafariOpen(true);
-                  } else {
-                    setInstallHelpOpen(true);
-                  }
-                }}
-                disabled={isInstalled}
-                aria-disabled={isInstalled}
-                className={`w-full flex items-center justify-center gap-1.5 rounded-lg h-10 px-3 text-xs font-medium transition-colors whitespace-nowrap ${
-                  isInstalled
-                    ? 'cursor-not-allowed border border-subtle text-muted opacity-60'
-                    : 'bg-accent text-inverse hover:opacity-90'
-                }`}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                {isInstalled ? 'Installed' : 'Install'}
-              </button>
-            </div>
-          </div>
-          <div className="border-t border-subtle" />
-
-          <div className="text-sm">
-            <div className="grid grid-cols-3 items-center gap-2">
-              <div>
-                <div className="text-sm font-semibold mb-0.5">DATA</div>
-              </div>
+          <div className="settings-row">
+            <span className="settings-row-label">Your books</span>
+            <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={triggerFilePick}
                 disabled={importing || exporting}
-                aria-label="Import from file"
-                title="Import from file"
-                className="w-full flex items-center justify-center gap-1.5 rounded-lg h-10 px-3 text-xs font-medium border border-subtle text-strong hover:bg-subtle transition disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                className={iconButton}
+                aria-label="Import books from a file"
+                title="Import from a file"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="lucide lucide-folder-input-icon lucide-folder-input"
-                >
-                  <path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1" />
-                  <path d="M2 13h10" />
-                  <path d="m9 16 3-3-3-3" />
-                </svg>
-                <span>Import</span>
+                <DownloadIcon className="h-[18px] w-[18px]" />
               </button>
               <button
                 type="button"
@@ -506,27 +406,20 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
                   void handleExport();
                 }}
                 disabled={exporting}
-                aria-label="Export data"
-                title="Export data"
-                className="w-full flex items-center justify-center gap-1.5 rounded-lg h-10 px-3 text-xs font-medium border border-subtle text-strong hover:bg-subtle transition disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                className={iconButton}
+                aria-label="Export books to a file"
+                title="Export to a file"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="lucide lucide-folder-output-icon lucide-folder-output"
-                >
-                  <path d="M2 7.5V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-1.5" />
-                  <path d="M2 13h10" />
-                  <path d="m5 10-3 3 3 3" />
-                </svg>
-                <span>Export</span>
+                <UploadIcon className="h-[18px] w-[18px]" />
+              </button>
+              <button
+                type="button"
+                onClick={handleManageSync}
+                className={iconButton}
+                aria-label="Sync between devices"
+                title="Sync between devices"
+              >
+                <SyncIcon className="h-[18px] w-[18px]" />
               </button>
             </div>
             <input
@@ -537,125 +430,101 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
               className="hidden"
             />
           </div>
-          <div className="border-t border-subtle" />
 
-          <div className="text-sm">
-            <div className="grid grid-cols-3 items-center gap-2">
-              <div className="col-span-2">
-                <div className="text-sm font-semibold mb-0.5">SYNC</div>
-              </div>
-              <button
-                type="button"
-                onClick={handleManageSync}
-                className="w-full h-10 flex items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium border border-subtle text-strong hover:bg-subtle transition whitespace-nowrap"
-              >
-                <Dot className="h-6 w-6 shrink-0 text-muted" strokeWidth={6} aria-hidden />
-                <span>Manage</span>
-              </button>
-            </div>
+          <div className="settings-row">
+            <span className="settings-row-label">
+              {isInstalled ? 'Installed as an app' : 'Install as an app'}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                if (isInstalled) return;
+                if (canInstall) {
+                  void install();
+                } else if (isMacSafari()) {
+                  setInstallHelpSafariOpen(true);
+                } else {
+                  setInstallHelpOpen(true);
+                }
+              }}
+              disabled={isInstalled}
+              className={iconButton}
+              aria-label={isInstalled ? 'Lectum is installed' : 'Install Lectum'}
+              title={isInstalled ? 'Installed' : 'Install Lectum'}
+            >
+              {isInstalled ? (
+                <CheckIcon className="h-[18px] w-[18px]" />
+              ) : (
+                <DownloadIcon className="h-[18px] w-[18px]" />
+              )}
+            </button>
           </div>
-          <div className="border-t border-subtle" />
 
-          <div className="text-sm">
-            <div className="grid grid-cols-3 items-center gap-2">
-              <div className="col-span-2">
-                <div className="text-sm font-semibold mb-0.5">ERASE DATA</div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setConfirmClearOpen(true)}
-                aria-label="Erase local data"
-                title="Erase local data"
-                className="w-full flex items-center justify-center gap-1.5 rounded-lg h-10 px-3 text-xs font-medium border border-danger text-danger hover:bg-danger-soft transition whitespace-nowrap"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="lucide lucide-eraser-icon lucide-eraser"
-                >
-                  <path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" />
-                  <path d="m5.082 11.09 8.828 8.828" />
-                </svg>
-                <span>Erase</span>
-              </button>
-            </div>
+          <div className="settings-row">
+            <span className="settings-row-label">Erase everything</span>
+            <button
+              type="button"
+              onClick={() => setConfirmClearOpen(true)}
+              className={`${iconButton} pencil-ring--danger !text-danger`}
+              aria-label="Erase all local data"
+              title="Erase all local data"
+            >
+              <EraserIcon className="h-[18px] w-[18px]" />
+            </button>
           </div>
         </div>
 
-        <div className="-mx-6 mt-6 border-t border-subtle pt-4 px-6">
-          <div className="text-[12px] text-muted">
-            <div className="grid grid-cols-3 items-center gap-2">
-              <div className="grid grid-cols-2 gap-2">
-                <div className="grid h-10 w-full place-items-center">
-                  <a
-                    href="https://www.linkedin.com/in/itskylebrooks/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Kyle Brooks on LinkedIn"
-                    className="text-strong opacity-90 hover:opacity-75 transition-opacity inline-flex items-center justify-center"
-                  >
-                    <Linkedin className="w-5 h-5" />
-                  </a>
-                </div>
-                <div />
-              </div>
-
-              <div className="text-center flex flex-col items-center">
-                <div className="font-medium text-strong whitespace-nowrap">
-                  Lectum <span className="mx-2">•</span> {APP_VERSION}
-                </div>
-                <div className="mt-0.5 flex items-center justify-center gap-3 whitespace-nowrap">
-                  <a
-                    href="https://lectum.brooks.tools/imprint"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline inline-block leading-tight relative z-10"
-                  >
-                    Imprint
-                  </a>
-                  <a
-                    href="https://lectum.brooks.tools/privacy"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline inline-block leading-tight relative z-10"
-                  >
-                    Privacy Policy
-                  </a>
-                  <a
-                    href="https://lectum.brooks.tools/license"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline inline-block leading-tight relative z-10"
-                  >
-                    License
-                  </a>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div />
-                <div className="grid h-10 w-full place-items-center">
-                  <a
-                    href="https://lectum.brooks.tools/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Open Lectum website"
-                    className="text-strong opacity-90 hover:opacity-75 transition-opacity inline-flex items-center justify-center"
-                  >
-                    <SquareArrowOutUpRight className="w-5 h-5" />
-                  </a>
-                </div>
-              </div>
+        <footer className="mt-5 flex items-center justify-between gap-3 text-xs text-muted">
+          <a
+            href="https://www.linkedin.com/in/itskylebrooks/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Kyle Brooks on LinkedIn"
+            className="grid h-10 w-10 place-items-center transition hover:text-strong"
+          >
+            <LinkedinIcon className="h-[18px] w-[18px]" />
+          </a>
+          <div className="text-center">
+            <div className="font-display text-sm text-strong">
+              Lectum <span className="font-mono-ui text-xs text-muted">{APP_VERSION}</span>
+            </div>
+            <div className="mt-0.5 flex items-center justify-center gap-3 whitespace-nowrap">
+              <a
+                href="https://lectum.brooks.tools/imprint"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-dotted underline-offset-2 hover:text-strong"
+              >
+                Imprint
+              </a>
+              <a
+                href="https://lectum.brooks.tools/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-dotted underline-offset-2 hover:text-strong"
+              >
+                Privacy
+              </a>
+              <a
+                href="https://lectum.brooks.tools/license"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-dotted underline-offset-2 hover:text-strong"
+              >
+                License
+              </a>
             </div>
           </div>
-        </div>
+          <a
+            href="https://lectum.brooks.tools/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open the Lectum website"
+            className="grid h-10 w-10 place-items-center transition hover:text-strong"
+          >
+            <ExternalLinkIcon className="h-[18px] w-[18px]" />
+          </a>
+        </footer>
       </div>
       <ConfirmModal
         open={confirmClearOpen}

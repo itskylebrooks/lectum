@@ -1,4 +1,3 @@
-import { defaultEase, useMotionPreferences } from '@/shared/animations';
 import ImageCropModal from '@/shared/components/books/ImageCropModal';
 import type {
   BookCategory,
@@ -8,8 +7,15 @@ import type {
   BookWithThumbnail,
 } from '@/shared/types';
 import { formatBookCategoryLabel, formatBookFormatLabel } from '@/shared/utils/bookPresentation';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Upload, X } from 'lucide-react';
+import {
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  ImageIcon,
+  TrashIcon,
+  UploadIcon,
+} from '@/shared/components/icons/DrawnIcons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -53,10 +59,6 @@ export default function BookEditorModal({
   onSave,
 }: BookEditorModalProps) {
   const totalSteps = 4;
-  const { prefersReducedMotion } = useMotionPreferences();
-  const btnTransition = prefersReducedMotion
-    ? { duration: 0 }
-    : { duration: 0.18, ease: defaultEase };
   const [visible, setVisible] = useState(open);
   const [closing, setClosing] = useState(false);
   const [entering, setEntering] = useState(false);
@@ -153,7 +155,7 @@ export default function BookEditorModal({
     };
   }, [visible]);
 
-  const titleText = mode === 'create' ? 'Add Book' : 'Edit Book';
+  const titleText = mode === 'create' ? 'New book' : 'Edit book';
   const isFinishedBook = Boolean(book?.dateFinished);
 
   async function handleThumbnailChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -260,28 +262,28 @@ export default function BookEditorModal({
         onClick={beginClose}
       >
         <div
-          className={`max-h-[92vh] w-full max-w-[28rem] overflow-y-auto rounded-2xl border border-subtle bg-surface-elevated p-5 shadow-elevated ring-1 ring-black/5 dark:ring-neutral-700/5 transition-all duration-200 sm:p-6 ${closing || entering ? 'opacity-0 scale-[0.95] -translate-y-1' : 'opacity-100 scale-100 translate-y-0'}`}
+          className={`max-h-[92vh] w-full max-w-[28rem] overflow-y-auto rounded-2xl border border-subtle bg-surface-elevated p-6 shadow-elevated transition-all duration-200 sm:p-6 ${closing || entering ? 'opacity-0 scale-[0.95] -translate-y-1' : 'opacity-100 scale-100 translate-y-0'}`}
           onClick={(event) => event.stopPropagation()}
           role="dialog"
           aria-modal="true"
           aria-labelledby="book-editor-title"
         >
-          <div className="relative">
-            <h2 id="book-editor-title" className="sr-only">
-              {titleText}
+          <div className="flex items-start justify-between gap-3">
+            <h2 id="book-editor-title" className="section-label !m-0 !text-2xl">
+              <span>{titleText}</span>
             </h2>
             <button
               type="button"
-              className="absolute right-0 top-0 grid h-8 w-8 place-items-center rounded-full bg-control text-muted hover-nonaccent"
+              className="pencil-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-strong transition hover:text-accent"
               onClick={beginClose}
               aria-label="Close book editor"
+              title="Close"
             >
-              <X className="h-4 w-4" />
+              <CloseIcon className="h-[18px] w-[18px]" />
             </button>
-            <p className="text-[11px] tracking-wide uppercase text-muted">{titleText}</p>
           </div>
 
-          <form className="mt-4 space-y-4" onSubmit={handleSubmit}>
+          <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
             <div
               className="relative overflow-hidden"
               style={{
@@ -310,21 +312,21 @@ export default function BookEditorModal({
                     {layer.idx === 1 ? (
                       <div className="grid gap-3">
                         <label className="space-y-1">
-                          <span className="text-lg font-semibold text-strong">Title</span>
+                          <span className="field-label">Title</span>
                           <input
                             value={title}
                             onChange={(event) => setTitle(event.target.value)}
-                            className="w-full rounded-xl border border-subtle bg-transparent px-3 py-2.5 text-sm text-strong outline-none ring-0 placeholder:text-muted focus:border-accent"
+                            className="pencil-input"
                             placeholder="Metro 2033"
                           />
                         </label>
 
                         <label className="space-y-1">
-                          <span className="text-lg font-semibold text-strong">Author</span>
+                          <span className="field-label">Author</span>
                           <input
                             value={author}
                             onChange={(event) => setAuthor(event.target.value)}
-                            className="w-full rounded-xl border border-subtle bg-transparent px-3 py-2.5 text-sm text-strong outline-none ring-0 placeholder:text-muted focus:border-accent"
+                            className="pencil-input"
                             placeholder="Dmitry Glukhovsky"
                           />
                         </label>
@@ -334,31 +336,26 @@ export default function BookEditorModal({
                     {layer.idx === 2 ? (
                       <div className="grid gap-3">
                         <label className="space-y-1">
-                          <span className="text-lg font-semibold text-strong">
-                            Publication year
-                          </span>
+                          <span className="field-label">Publication year</span>
                           <input
                             value={publicationYear}
                             onChange={(event) => setPublicationYear(event.target.value)}
                             inputMode="numeric"
-                            className="w-full rounded-xl border border-subtle bg-transparent px-3 py-2.5 text-sm text-strong outline-none ring-0 placeholder:text-muted focus:border-accent"
+                            className="pencil-input"
                             placeholder="1969"
                           />
                         </label>
 
                         <label className="space-y-1">
-                          <span className="text-lg font-semibold text-strong">Category</span>
-                          <div className="mt-1 grid w-full grid-cols-2 gap-2">
+                          <span className="field-label">Category</span>
+                          <div className="mt-1 flex flex-wrap gap-1">
                             {categories.map((value) => (
                               <button
                                 key={value}
                                 type="button"
                                 onClick={() => setCategory(value)}
-                                className={`w-full rounded-xl border border-subtle px-3 py-2 text-sm transition-all duration-150 ease-in-out ${
-                                  category === value
-                                    ? 'bg-accent text-inverse shadow-elevated hover-accent-fade'
-                                    : 'bg-surface-elevated text-muted hover-nonaccent'
-                                }`}
+                                aria-pressed={category === value}
+                                className="pencil-choice h-10 rounded-full px-3 text-[0.95rem]"
                               >
                                 {formatBookCategoryLabel(value)}
                               </button>
@@ -372,54 +369,45 @@ export default function BookEditorModal({
                       <div className="grid gap-3">
                         {!isFinishedBook ? (
                           <div className="space-y-1">
-                            <p className="text-lg font-semibold text-strong">Status</p>
-                            <div className="grid w-full grid-cols-2 gap-2">
+                            <p className="field-label">Status</p>
+                            <div className="mt-1 flex flex-wrap gap-1">
                               <button
                                 type="button"
                                 onClick={() => setStatus('reading')}
-                                className={`rounded-xl border px-2.5 py-2 text-left transition ${
-                                  status === 'reading'
-                                    ? 'border-subtle bg-accent text-inverse shadow-elevated'
-                                    : 'border-subtle bg-surface-elevated text-muted hover-nonaccent'
-                                }`}
+                                aria-pressed={status === 'reading'}
+                                className="pencil-choice h-10 rounded-full px-3 text-[0.95rem]"
                               >
-                                <span className="block text-sm font-semibold">Reading</span>
+                                Reading now
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setStatus('next')}
-                                className={`rounded-xl border px-2.5 py-2 text-left transition ${
-                                  status === 'next'
-                                    ? 'border-subtle bg-accent text-inverse shadow-elevated'
-                                    : 'border-subtle bg-surface-elevated text-muted hover-nonaccent'
-                                }`}
+                                aria-pressed={status === 'next'}
+                                className="pencil-choice h-10 rounded-full px-3 text-[0.95rem]"
                               >
-                                <span className="block text-sm font-semibold">Next</span>
+                                Up next
                               </button>
                             </div>
                           </div>
                         ) : (
                           <div className="space-y-1">
-                            <p className="text-lg font-semibold text-strong">Status</p>
-                            <div className="rounded-xl border border-subtle px-3 py-2.5 text-sm text-muted">
-                              Finished books keep their current status.
-                            </div>
+                            <p className="field-label">Status</p>
+                            <p className="pt-1 text-[0.95rem] text-muted">
+                              Finished. Reopen it from the book to change this.
+                            </p>
                           </div>
                         )}
 
                         <label className="space-y-1">
-                          <span className="text-lg font-semibold text-strong">Format</span>
-                          <div className="mt-1 grid grid-cols-3 gap-2">
+                          <span className="field-label">Format</span>
+                          <div className="mt-1 flex flex-wrap gap-1">
                             {formats.map((value) => (
                               <button
                                 key={value}
                                 type="button"
                                 onClick={() => setFormat(value)}
-                                className={`rounded-xl border border-subtle px-3 py-2 text-sm transition-all duration-150 ease-in-out ${
-                                  format === value
-                                    ? 'bg-accent text-inverse shadow-elevated hover-accent-fade'
-                                    : 'bg-surface-elevated text-muted hover-nonaccent'
-                                }`}
+                                aria-pressed={format === value}
+                                className="pencil-choice h-10 rounded-full px-3 text-[0.95rem]"
                               >
                                 {formatBookFormatLabel(value)}
                               </button>
@@ -431,7 +419,7 @@ export default function BookEditorModal({
 
                     {layer.idx === 4 ? (
                       <div className="space-y-2">
-                        <span className="block text-lg font-semibold text-strong">Thumbnail</span>
+                        <span className="field-label">Cover</span>
                         <input
                           ref={fileInputRef}
                           type="file"
@@ -439,38 +427,56 @@ export default function BookEditorModal({
                           className="hidden"
                           onChange={handleThumbnailChange}
                         />
-                        <div
-                          className={`grid gap-2 ${thumbnailDataUrl ? 'grid-cols-3' : 'grid-cols-1'}`}
-                        >
-                          <button
-                            type="button"
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-subtle px-3 py-2 text-sm text-strong hover-nonaccent"
-                            onClick={() => fileInputRef.current?.click()}
-                          >
-                            <Upload className="h-4 w-4" />
-                            {thumbnailDataUrl ? 'Replace' : 'Choose'}
-                          </button>
+                        <div className="flex items-center gap-4 pt-1">
                           {thumbnailDataUrl ? (
+                            <img
+                              src={thumbnailDataUrl}
+                              alt="Chosen cover"
+                              className="book-cover h-[4.5rem] w-12 border border-subtle object-cover"
+                            />
+                          ) : (
+                            <span className="grid h-[4.5rem] w-12 place-items-center border border-dashed border-[var(--color-border-strong)] text-muted">
+                              <ImageIcon className="h-4 w-4" />
+                            </span>
+                          )}
+                          <div className="flex items-center gap-1">
                             <button
                               type="button"
-                              className="w-full rounded-xl border border-subtle px-3 py-2 text-sm text-strong hover-nonaccent"
-                              onClick={() => {
-                                setCropSource(thumbnailDataUrl);
-                                setCropMimeType('image/jpeg');
-                              }}
+                              className="pencil-ring grid h-11 w-11 place-items-center rounded-full text-strong transition hover:text-accent"
+                              onClick={() => fileInputRef.current?.click()}
+                              aria-label={
+                                thumbnailDataUrl ? 'Replace cover image' : 'Choose cover image'
+                              }
+                              title={thumbnailDataUrl ? 'Replace image' : 'Choose an image'}
                             >
-                              Preview
+                              <UploadIcon className="h-[18px] w-[18px]" />
                             </button>
-                          ) : null}
-                          {thumbnailDataUrl ? (
-                            <button
-                              type="button"
-                              className="w-full rounded-xl border border-subtle px-3 py-2 text-sm text-muted hover-nonaccent"
-                              onClick={() => setThumbnailDataUrl(null)}
-                            >
-                              Remove image
-                            </button>
-                          ) : null}
+                            {thumbnailDataUrl ? (
+                              <button
+                                type="button"
+                                className="pencil-ring grid h-11 w-11 place-items-center rounded-full text-strong transition hover:text-accent"
+                                onClick={() => {
+                                  setCropSource(thumbnailDataUrl);
+                                  setCropMimeType('image/jpeg');
+                                }}
+                                aria-label="Adjust cover image"
+                                title="Adjust"
+                              >
+                                <ImageIcon className="h-[18px] w-[18px]" />
+                              </button>
+                            ) : null}
+                            {thumbnailDataUrl ? (
+                              <button
+                                type="button"
+                                className="pencil-ring pencil-ring--danger grid h-11 w-11 place-items-center rounded-full text-danger transition hover:opacity-80"
+                                onClick={() => setThumbnailDataUrl(null)}
+                                aria-label="Remove cover image"
+                                title="Remove image"
+                              >
+                                <TrashIcon className="h-[18px] w-[18px]" />
+                              </button>
+                            ) : null}
+                          </div>
                         </div>
                       </div>
                     ) : null}
@@ -481,69 +487,52 @@ export default function BookEditorModal({
 
             {error ? <p className="text-sm text-danger">{error}</p> : null}
 
-            <div className="mt-5 flex items-center justify-between text-xs text-muted">
-              <div>
-                Step {step} / {totalSteps}
-              </div>
-              <div className="flex gap-1">
+            <div className="mt-6 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  queueStep(Math.max(1, step - 1));
+                }}
+                className={`pencil-ring grid h-11 w-11 place-items-center rounded-full text-strong transition hover:text-accent ${step > 1 ? '' : 'invisible'}`}
+                aria-label="Previous step"
+                title="Back"
+                aria-hidden={step <= 1}
+                disabled={step <= 1}
+                tabIndex={step > 1 ? 0 : -1}
+              >
+                <ChevronLeftIcon className="h-[18px] w-[18px]" />
+              </button>
+              <div
+                className="flex flex-1 items-center justify-center gap-1.5"
+                aria-label={`Step ${step} of ${totalSteps}`}
+              >
                 {Array.from({ length: totalSteps }).map((_, index) => (
                   <span
                     key={index}
-                    className={`h-1.5 w-1.5 rounded-full ${index + 1 === step ? 'bg-accent' : 'bg-chip'}`}
+                    className={`h-1.5 rounded-full transition-all duration-200 ${index + 1 === step ? 'w-4 bg-accent' : 'w-1.5 bg-[var(--color-border-strong)]'}`}
                   />
                 ))}
               </div>
-            </div>
-
-            <div className="mt-2">
-              <div className="flex w-full items-center gap-3">
-                <AnimatePresence initial={false} mode="popLayout">
-                  {step > 1 && (
-                    <button
-                      key="back"
-                      type="button"
-                      onClick={() => {
-                        setError(null);
-                        queueStep(Math.max(1, step - 1));
-                      }}
-                      className={`flex-1 rounded-md px-3 py-2 text-sm font-medium bg-control text-strong hover-nonaccent transition-opacity ${prefersReducedMotion ? '' : 'duration-180'}`}
-                      style={{
-                        opacity: step > 1 ? 1 : 0,
-                        pointerEvents: step > 1 ? 'auto' : 'none',
-                        willChange: 'opacity',
-                        WebkitTransform: 'translateZ(0)',
-                        WebkitBackfaceVisibility: 'hidden',
-                      }}
-                      aria-hidden={step <= 1}
-                      disabled={step <= 1}
-                      tabIndex={step > 1 ? 0 : -1}
-                    >
-                      Back
-                    </button>
-                  )}
-
-                  <motion.button
-                    key={step === totalSteps ? 'finish' : 'next'}
-                    layout
-                    transition={btnTransition}
-                    type="submit"
-                    disabled={submitting}
-                    className="flex-1 rounded-md bg-accent px-3 py-2 text-sm font-medium text-inverse transition-colors duration-200 hover-accent-fade disabled:opacity-60"
-                    style={{
-                      willChange: 'transform, width',
-                      WebkitBackfaceVisibility: 'hidden',
-                    }}
-                  >
-                    {step === totalSteps
-                      ? submitting
-                        ? 'Saving…'
-                        : mode === 'create'
-                          ? 'Add book'
-                          : 'Save changes'
-                      : 'Next'}
-                  </motion.button>
-                </AnimatePresence>
-              </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className={`grid h-11 w-11 place-items-center rounded-full transition disabled:opacity-60 ${step === totalSteps ? 'bg-accent text-inverse hover-accent-fade' : 'pencil-ring text-accent hover:opacity-80'}`}
+                aria-label={
+                  step === totalSteps
+                    ? mode === 'create'
+                      ? 'Add book'
+                      : 'Save changes'
+                    : 'Next step'
+                }
+                title={step === totalSteps ? (mode === 'create' ? 'Add book' : 'Save') : 'Next'}
+              >
+                {step === totalSteps ? (
+                  <CheckIcon className="h-5 w-5" />
+                ) : (
+                  <ChevronRightIcon className="h-[18px] w-[18px]" />
+                )}
+              </button>
             </div>
           </form>
         </div>

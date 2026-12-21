@@ -1,4 +1,3 @@
-import StatCard from '@/shared/components/layout/StatCard';
 import { useBookStore } from '@/shared/store/books';
 import {
   formatBookCategoryLabel,
@@ -7,119 +6,125 @@ import {
 } from '@/shared/utils/bookPresentation';
 import { formatMonthLabel } from '@/shared/utils/date';
 import { buildFinishedBookStats } from '@/shared/utils/stats';
-import { BookOpen, CalendarDays, ChevronLeft, ChevronRight, Users } from 'lucide-react';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/shared/components/icons/DrawnIcons';
 import { useMemo, useState } from 'react';
 
 const MONTH_KEYS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
 
-function BarList({
+/** A short tally: label, count, and a thin pencil-weight bar. */
+function TallyList({
   items,
   formatLabel = (label: string) => label,
-  compact = false,
-  showBars = true,
 }: {
   items: { label: string; count: number }[];
   formatLabel?: (label: string) => string;
-  compact?: boolean;
-  showBars?: boolean;
 }) {
   const max = Math.max(...items.map((item) => item.count), 1);
 
   return (
-    <div className={compact ? 'space-y-2.5' : 'space-y-3'}>
+    <ul className="space-y-3">
       {items.map((item) => (
-        <div key={item.label}>
-          <div className="mb-1 flex items-center justify-between text-sm text-muted">
-            <span>{formatLabel(item.label)}</span>
-            <span>{item.count}</span>
+        <li key={item.label}>
+          <div className="flex items-baseline justify-between gap-3 text-[0.95rem]">
+            <span className={item.count === 0 ? 'text-muted' : 'text-strong'}>
+              {formatLabel(item.label)}
+            </span>
+            <span className="font-mono-ui text-xs text-muted">{item.count}</span>
           </div>
-          {showBars ? (
-            <div className={`${compact ? 'h-1.5' : 'h-2'} rounded-full bg-progress-track`}>
-              <div
-                className={`${compact ? 'h-1.5' : 'h-2'} rounded-full bg-progress`}
-                style={{ width: `${(item.count / max) * 100}%` }}
-              />
-            </div>
-          ) : null}
-        </div>
+          <div className="tally-track mt-1">
+            <div className="tally-bar" style={{ width: `${(item.count / max) * 100}%` }} />
+          </div>
+        </li>
       ))}
+    </ul>
+  );
+}
+
+/** Columns drawn on a pencil baseline; empty slots stay blank. */
+function ColumnChart({
+  items,
+  formatLabel = (label: string) => label,
+  columnsClassName = 'grid-cols-12',
+}: {
+  items: { label: string; count: number }[];
+  formatLabel?: (label: string) => string;
+  columnsClassName?: string;
+}) {
+  const max = Math.max(...items.map((item) => item.count), 1);
+
+  return (
+    <div>
+      <div className={`column-chart grid ${columnsClassName} items-end gap-1.5 sm:gap-2.5`}>
+        {items.map((item) => {
+          const heightPercent = item.count === 0 ? 0 : Math.max((item.count / max) * 100, 10);
+          return (
+            <div key={item.label} className="relative h-32 sm:h-36">
+              {item.count > 0 ? (
+                <>
+                  <span
+                    className="font-mono-ui absolute left-1/2 -translate-x-1/2 text-[11px] leading-none text-muted"
+                    style={{ bottom: `calc(${heightPercent}% + 5px)` }}
+                  >
+                    {item.count}
+                  </span>
+                  <div className="column-bar" style={{ height: `${heightPercent}%` }} />
+                </>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+      <div className={`mt-2 grid ${columnsClassName} gap-1.5 sm:gap-2.5`}>
+        {items.map((item) => (
+          <span key={item.label} className="text-center text-[11px] text-muted">
+            {formatLabel(item.label)}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
 
-function MonthColumnChart({ items }: { items: { label: string; count: number }[] }) {
-  const max = Math.max(...items.map((item) => item.count), 1);
-
+function Stepper({
+  value,
+  onPrevious,
+  onNext,
+  canPrevious,
+  canNext,
+  previousLabel,
+  nextLabel,
+}: {
+  value: number;
+  onPrevious: () => void;
+  onNext: () => void;
+  canPrevious: boolean;
+  canNext: boolean;
+  previousLabel: string;
+  nextLabel: string;
+}) {
+  const buttonClass =
+    'grid h-9 w-9 place-items-center rounded-full text-strong transition hover:text-accent disabled:cursor-not-allowed disabled:opacity-30';
   return (
-    <div className="grid grid-cols-12 gap-2">
-      {items.map((item) => {
-        const monthLabel = formatMonthLabel(item.label).split(' ')[0];
-        const heightPercent = item.count === 0 ? 0 : Math.max((item.count / max) * 100, 8);
-
-        return (
-          <div key={item.label} className="flex min-w-0 flex-col items-center gap-1">
-            <div className="relative h-36 w-full">
-              {item.count > 0 ? (
-                <>
-                  <span
-                    className="absolute left-1/2 -translate-x-1/2 tabular-nums text-[11px] leading-none text-muted"
-                    style={{ bottom: `calc(${heightPercent}% + 4px)` }}
-                  >
-                    {item.count}
-                  </span>
-                  <div
-                    className="absolute inset-x-0 bottom-0 rounded-md bg-progress"
-                    style={{ height: `${heightPercent}%` }}
-                  />
-                </>
-              ) : (
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 tabular-nums text-[11px] leading-none text-muted">
-                  0
-                </span>
-              )}
-            </div>
-            <span className="text-xs text-muted">{monthLabel}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function DecadeColumnChart({ items }: { items: { label: string; count: number }[] }) {
-  const max = Math.max(...items.map((item) => item.count), 1);
-
-  return (
-    <div className="grid grid-cols-5 gap-2 lg:grid-cols-10">
-      {items.map((item) => {
-        const heightPercent = item.count === 0 ? 0 : Math.max((item.count / max) * 100, 8);
-
-        return (
-          <div key={item.label} className="flex min-w-0 flex-col items-center gap-1">
-            <div className="relative h-36 w-full">
-              {item.count > 0 ? (
-                <>
-                  <span
-                    className="absolute left-1/2 -translate-x-1/2 tabular-nums text-[11px] leading-none text-muted"
-                    style={{ bottom: `calc(${heightPercent}% + 4px)` }}
-                  >
-                    {item.count}
-                  </span>
-                  <div
-                    className="absolute inset-x-0 bottom-0 rounded-md bg-progress"
-                    style={{ height: `${heightPercent}%` }}
-                  />
-                </>
-              ) : (
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 tabular-nums text-[11px] leading-none text-muted">
-                  0
-                </span>
-              )}
-            </div>
-            <span className="text-xs text-muted">{item.label}</span>
-          </div>
-        );
-      })}
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        aria-label={previousLabel}
+        onClick={onPrevious}
+        disabled={!canPrevious}
+        className={buttonClass}
+      >
+        <ChevronLeftIcon className="h-4 w-4" />
+      </button>
+      <span className="font-mono-ui min-w-[3rem] text-center text-sm text-strong">{value}</span>
+      <button
+        type="button"
+        aria-label={nextLabel}
+        onClick={onNext}
+        disabled={!canNext}
+        className={buttonClass}
+      >
+        <ChevronRightIcon className="h-4 w-4" />
+      </button>
     </div>
   );
 }
@@ -188,186 +193,176 @@ export default function StatsPage() {
     : latestCentury;
 
   const selectedCenturyIndex = availableCenturies.indexOf(selectedCentury);
-  const selectedCenturyItems =
-    centuryGroups.find((group) => group.century === selectedCentury)?.items ?? [];
+  // Show all ten decades of the century, so gaps read as gaps
+  const selectedCenturyItems = useMemo(() => {
+    const found = centuryGroups.find((group) => group.century === selectedCentury)?.items ?? [];
+    const counts = new Map(found.map((item) => [Number.parseInt(item.label, 10), item.count]));
+    return Array.from({ length: 10 }, (_, index) => {
+      const decade = selectedCentury + index * 10;
+      return { label: `${decade}s`, count: counts.get(decade) ?? 0 };
+    });
+  }, [centuryGroups, selectedCentury]);
   const selectedCenturyTotal = selectedCenturyItems.reduce((sum, item) => sum + item.count, 0);
 
   if (stats.finished.length === 0) {
     return (
-      <div className="mt-4 rounded-2xl border border-subtle bg-surface p-8 text-center">
-        <p className="text-lg font-medium text-strong">Stats appear once you finish books.</p>
-        <p className="mt-2 text-sm text-muted">
-          Lectum keeps the stats honest by only counting books with a finish date and rating.
-        </p>
-      </div>
+      <p className="empty-note mt-8">
+        Numbers appear here once you finish a book and give it a rating.
+      </p>
     );
   }
 
+  const ratingItems = Object.entries(stats.ratingDistribution).map(([label, count]) => ({
+    label,
+    count,
+  }));
+  const categoryItems = Object.entries(stats.categoryBreakdown).map(([label, count]) => ({
+    label,
+    count,
+  }));
+  const formatItems = Object.entries(stats.formatBreakdown).map(([label, count]) => ({
+    label,
+    count,
+  }));
+
   return (
-    <div className="mt-4 space-y-4">
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard label="Finished books" value={stats.finished.length} icon={BookOpen} />
-        <StatCard
-          label={`Finished in ${currentYear}`}
-          value={finishedThisYear}
-          icon={CalendarDays}
-        />
-        <StatCard label="Top author" value={stats.topAuthors[0]?.author ?? '—'} icon={Users} />
+    <div className="stats-page mt-6 space-y-12">
+      <section aria-label="At a glance" className="grid grid-cols-3 gap-4">
+        <Figure value={stats.finished.length} caption="books read" />
+        <Figure value={finishedThisYear} caption={`in ${currentYear}`} />
+        <Figure value={stats.ratingDistribution.loved ?? 0} caption="loved" />
       </section>
 
-      <section className="grid gap-4">
-        <div className="rounded-[1.75rem] border border-subtle bg-surface p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-strong">
-              Books per month (Total: {selectedYearTotal})
-            </h2>
-            <div className="flex items-center gap-2 text-sm text-muted">
-              <button
-                type="button"
-                aria-label="Previous year"
-                onClick={() => {
-                  if (selectedYearIndex > 0) setSelectedYear(availableYears[selectedYearIndex - 1]);
-                }}
-                disabled={selectedYearIndex <= 0}
-                className="rounded-xl border border-subtle p-1 hover-nonaccent disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <span className="tabular-nums text-strong">{selectedYear}</span>
-              <button
-                type="button"
-                aria-label="Next year"
-                onClick={() => {
-                  if (selectedYearIndex < availableYears.length - 1)
-                    setSelectedYear(availableYears[selectedYearIndex + 1]);
-                }}
-                disabled={selectedYearIndex < 0 || selectedYearIndex >= availableYears.length - 1}
-                className="rounded-xl border border-subtle p-1 hover-nonaccent disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-          <div className="mt-4 sm:hidden">
-            <BarList
-              items={monthsForSelectedYear}
-              formatLabel={formatMonthLabel}
-              compact
-              showBars={false}
-            />
-          </div>
-          <div className="mt-7 hidden sm:block">
-            <MonthColumnChart items={monthsForSelectedYear} />
-          </div>
+      <section aria-labelledby="stats-months">
+        <div className="flex items-end justify-between gap-3">
+          <h2 id="stats-months" className="section-label !m-0">
+            <span>Month by month</span>
+          </h2>
+          <Stepper
+            value={selectedYear}
+            previousLabel="Previous year"
+            nextLabel="Next year"
+            canPrevious={selectedYearIndex > 0}
+            canNext={selectedYearIndex >= 0 && selectedYearIndex < availableYears.length - 1}
+            onPrevious={() => setSelectedYear(availableYears[selectedYearIndex - 1])}
+            onNext={() => setSelectedYear(availableYears[selectedYearIndex + 1])}
+          />
+        </div>
+        <p className="mt-3 text-sm text-muted">
+          <span className="font-display text-lg text-strong">{selectedYearTotal}</span>{' '}
+          {selectedYearTotal === 1 ? 'book' : 'books'} finished in {selectedYear}
+        </p>
+        <div className="mt-5">
+          <ColumnChart
+            items={monthsForSelectedYear}
+            formatLabel={(label) => formatMonthLabel(label).slice(0, 1)}
+          />
         </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-[1.75rem] border border-subtle bg-surface p-5">
-          <h2 className="text-lg font-semibold text-strong">Ratings</h2>
-          <div className="mt-4">
-            <BarList
-              items={Object.entries(stats.ratingDistribution).map(([label, count]) => ({
-                label,
-                count,
-              }))}
+      <section className="grid gap-10 sm:grid-cols-3 sm:gap-8">
+        <div>
+          <h2 className="section-label section-label--small !m-0">
+            <span>Ratings</span>
+          </h2>
+          <div className="mt-5">
+            <TallyList
+              items={ratingItems}
               formatLabel={(label) =>
                 formatBookRatingLabel(label as Parameters<typeof formatBookRatingLabel>[0])
               }
-              compact
             />
           </div>
         </div>
-        <div className="rounded-[1.75rem] border border-subtle bg-surface p-5">
-          <h2 className="text-lg font-semibold text-strong">Categories</h2>
-          <div className="mt-4">
-            <BarList
-              items={Object.entries(stats.categoryBreakdown).map(([label, count]) => ({
-                label,
-                count,
-              }))}
+        <div>
+          <h2 className="section-label section-label--small !m-0">
+            <span>Kinds</span>
+          </h2>
+          <div className="mt-5">
+            <TallyList
+              items={categoryItems}
               formatLabel={(label) =>
                 formatBookCategoryLabel(label as Parameters<typeof formatBookCategoryLabel>[0])
               }
-              compact
             />
           </div>
         </div>
-        <div className="rounded-[1.75rem] border border-subtle bg-surface p-5">
-          <h2 className="text-lg font-semibold text-strong">Formats</h2>
-          <div className="mt-4">
-            <BarList
-              items={Object.entries(stats.formatBreakdown).map(([label, count]) => ({
-                label,
-                count,
-              }))}
+        <div>
+          <h2 className="section-label section-label--small !m-0">
+            <span>Formats</span>
+          </h2>
+          <div className="mt-5">
+            <TallyList
+              items={formatItems}
               formatLabel={(label) =>
                 formatBookFormatLabel(label as Parameters<typeof formatBookFormatLabel>[0])
               }
-              compact
             />
           </div>
         </div>
       </section>
 
-      <section className="grid gap-4">
-        <div className="rounded-[1.75rem] border border-subtle bg-surface p-5">
-          <h2 className="text-lg font-semibold text-strong">Most-read authors</h2>
-          <div className="mt-4 space-y-3 text-sm text-muted">
-            {stats.topAuthors.map((author) => (
-              <div key={author.author} className="flex items-center justify-between">
-                <span className="text-strong">{author.author}</span>
-                <span>{author.count}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+      <section aria-labelledby="stats-authors">
+        <h2 id="stats-authors" className="section-label !m-0">
+          <span>Authors</span>
+        </h2>
+        <ol className="mt-3">
+          {stats.topAuthors.map((author, index) => (
+            <li key={author.author} className="ruled-row flex items-baseline gap-4 py-2.5">
+              <span className="font-mono-ui w-6 text-xs text-accent">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span className="font-display min-w-0 flex-1 truncate text-lg text-strong">
+                {author.author}
+              </span>
+              <span className="font-mono-ui text-xs text-muted">
+                {author.count} {author.count === 1 ? 'book' : 'books'}
+              </span>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className="grid gap-4">
-        <div className="rounded-[1.75rem] border border-subtle bg-surface p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-strong">
-              Publication decades (Total: {selectedCenturyTotal})
-            </h2>
-            <div className="flex items-center gap-2 text-sm text-muted">
-              <button
-                type="button"
-                aria-label="Previous hundred years"
-                onClick={() => {
-                  if (selectedCenturyIndex > 0)
-                    setSelectedCentury(availableCenturies[selectedCenturyIndex - 1]);
-                }}
-                disabled={selectedCenturyIndex <= 0}
-                className="rounded-xl border border-subtle p-1 hover-nonaccent disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <span className="tabular-nums text-strong">{selectedCentury}</span>
-              <button
-                type="button"
-                aria-label="Next hundred years"
-                onClick={() => {
-                  if (selectedCenturyIndex < availableCenturies.length - 1)
-                    setSelectedCentury(availableCenturies[selectedCenturyIndex + 1]);
-                }}
-                disabled={
-                  selectedCenturyIndex < 0 || selectedCenturyIndex >= availableCenturies.length - 1
-                }
-                className="rounded-xl border border-subtle p-1 hover-nonaccent disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-          <div className="mt-4 sm:hidden">
-            <BarList items={selectedCenturyItems} compact />
-          </div>
-          <div className="mt-7 hidden sm:block">
-            <DecadeColumnChart items={selectedCenturyItems} />
-          </div>
+      <section aria-labelledby="stats-decades">
+        <div className="flex items-end justify-between gap-3">
+          <h2 id="stats-decades" className="section-label !m-0">
+            <span>When they were written</span>
+          </h2>
+          <Stepper
+            value={selectedCentury}
+            previousLabel="Previous hundred years"
+            nextLabel="Next hundred years"
+            canPrevious={selectedCenturyIndex > 0}
+            canNext={
+              selectedCenturyIndex >= 0 && selectedCenturyIndex < availableCenturies.length - 1
+            }
+            onPrevious={() => setSelectedCentury(availableCenturies[selectedCenturyIndex - 1])}
+            onNext={() => setSelectedCentury(availableCenturies[selectedCenturyIndex + 1])}
+          />
+        </div>
+        <p className="mt-3 text-sm text-muted">
+          <span className="font-display text-lg text-strong">{selectedCenturyTotal}</span>{' '}
+          {selectedCenturyTotal === 1 ? 'book' : 'books'} published in the {selectedCentury}s
+        </p>
+        <div className="mt-5">
+          <ColumnChart
+            items={selectedCenturyItems}
+            columnsClassName="grid-cols-10"
+            formatLabel={(label) => `’${label.slice(2, 4)}`}
+          />
         </div>
       </section>
+    </div>
+  );
+}
+
+function Figure({ value, caption }: { value: string | number; caption: string }) {
+  return (
+    <div className="min-w-0">
+      <p className="font-display truncate text-5xl font-semibold leading-none text-strong sm:text-6xl">
+        {value}
+      </p>
+      <p className="mt-2 text-sm text-muted">{caption}</p>
     </div>
   );
 }

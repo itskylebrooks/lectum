@@ -38,46 +38,50 @@ body,
 :root {
   color-scheme: light;
   /* Surface + background */
-  --color-app-bg: #ffffff;
-  --color-surface: #ffffff;
-  --color-surface-elevated: #ffffff;
-  --color-surface-alt: #f4f4f5;
-  --color-chip-bg: rgba(17, 24, 39, 0.06);
+  --color-app-bg: #f3eee4;
+  --color-surface: #fbf8f2;
+  --color-surface-elevated: #fbf8f2;
+  --color-surface-alt: #eae3d6;
+  --color-chip-bg: rgba(35, 30, 25, 0.07);
 
   /* Text tokens */
-  --color-text-primary: #111827;
-  --color-text-secondary: #4b5563;
-  --color-text-tertiary: #6b7280;
-  --color-text-inverse: #ffffff;
+  --color-text-primary: #231e19;
+  --color-text-secondary: #5e554b;
+  --color-text-tertiary: #6b6157;
+  --color-text-inverse: #fbf8f2;
 
   /* Borders + outlines */
-  --color-border-subtle: #e5e7eb;
-  --color-border-strong: #d1d5db;
-  --color-border-contrast: #111827;
-
-  /* Accents */
+  --color-border-subtle: #ddd3c4;
+  --color-border-strong: #cdbfa9;
+  --color-border-contrast: #231e19;
   /* Defaults; can be overridden at runtime via --accent-* variables */
-  --accent-light: #0f0f0f;
-  --accent-contrast-light: #ffffff;
+  --accent-light: #8c2f2b;
+  --accent-contrast-light: #fbf8f2;
   --color-accent: var(--accent-light);
   --color-accent-contrast: var(--accent-contrast-light);
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 80%, var(--color-surface));
 
   /* Semantic */
-  --color-success: #059669;
-  --color-danger: #ef4444;
-  --color-warning: #f97316;
+  --color-success: #3f6b4a;
+  --color-danger: #b23a2e;
+  --color-warning: #b86a1e;
   --color-success-soft: color-mix(in srgb, var(--color-success) 35%, var(--color-surface));
   --color-danger-soft: color-mix(in srgb, var(--color-danger) 35%, var(--color-surface));
   --color-progress-track: color-mix(in srgb, var(--color-accent) 10%, transparent);
   --color-success-hover: color-mix(in srgb, var(--color-success) 60%, #ffffff);
-  --color-tile: #f9fafb;
-  --color-subtle-hover: color-mix(in srgb, var(--color-surface-alt) 60%, #ffffff);
+  --color-tile: #f7f2ea;
+  --color-subtle-hover: #ece5d8;
 
   /* Overlays + shadows */
-  --color-overlay: rgba(17, 24, 39, 0.6);
-  --shadow-elevated: 0 12px 24px rgba(15, 23, 42, 0.12);
-  --shadow-hover: 0 6px 14px rgba(15, 23, 42, 0.14);
+  --color-overlay: rgba(35, 30, 25, 0.55);
+  --shadow-elevated: 0 12px 24px rgba(70, 45, 20, 0.14);
+  --shadow-hover: 0 6px 14px rgba(70, 45, 20, 0.16);
+
+  /* Paper & Pencil: type and pencil */
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Source Serif 4 Variable', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --pencil: #6b6157;
 
   /* Motion tokens */
   --motion-page-duration: 0.32s; /* standard duration for page switching */
@@ -86,44 +90,42 @@ body,
 
 .dark {
   color-scheme: dark;
-  --color-app-bg: #000000;
-  --color-surface: #000000;
-  --color-surface-elevated: #000000;
-  --color-surface-alt: #0a0a0a;
-  --color-chip-bg: rgba(244, 244, 245, 0.1);
+  --color-app-bg: #1b1714;
+  --color-surface: #221d19;
+  --color-surface-elevated: #25201b;
+  --color-surface-alt: #2c2621;
+  --color-chip-bg: rgba(237, 228, 214, 0.08);
 
-  --color-text-primary: #f3f4f6;
-  --color-text-secondary: #d1d5db;
-  --color-text-tertiary: #9ca3af;
-  --color-text-inverse: #050505;
+  --color-text-primary: #ede4d6;
+  --color-text-secondary: #cfc4b4;
+  --color-text-tertiary: #a89c8c;
+  --color-text-inverse: #1b1714;
 
-  --color-border-subtle: rgba(148, 163, 184, 0.28);
-  --color-border-strong: rgba(148, 163, 184, 0.44);
-  --color-border-contrast: #f9fafb;
+  --color-border-subtle: #3a322a;
+  --color-border-strong: #4a4036;
+  --color-border-contrast: #ede4d6;
 
-  --accent-dark: #e5e7eb;
-  --accent-contrast-dark: #050505;
+  --accent-dark: #e08a7e;
+  --accent-contrast-dark: #1b1714;
   --color-accent: var(--accent-dark);
   --color-accent-contrast: var(--accent-contrast-dark);
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 30%, var(--color-text-primary));
 
-  --color-success: #34d399;
-  --color-danger: #f87171;
-  --color-warning: #fb923c;
+  --color-success: #8fbf98;
+  --color-danger: #f08a7c;
+  --color-warning: #e0a060;
   --color-success-soft: color-mix(in srgb, var(--color-success) 20%, var(--color-text-primary));
   --color-danger-soft: color-mix(in srgb, var(--color-danger) 20%, var(--color-text-primary));
   --color-progress-track: color-mix(in srgb, var(--color-text-primary) 18%, transparent);
   --color-success-hover: color-mix(in srgb, var(--color-success) 45%, var(--color-text-primary));
-  --color-tile: #0b0b0b;
-  /* Make hover surfaces slightly lighter than pure black by mixing a small amount
-    of the primary text color into the app background. This yields a subtle
-    but visible separation on pure-black backgrounds. Tweak percentage (3-10%)
-    to taste. */
-  --color-subtle-hover: color-mix(in srgb, var(--color-text-primary) 8%, var(--color-app-bg));
+  --color-tile: #221d19;
+  --color-subtle-hover: #2e2722;
 
-  --color-overlay: rgba(0, 0, 0, 0.78);
-  --shadow-elevated: 0 12px 24px rgba(2, 6, 23, 0.38);
-  --shadow-hover: 0 6px 14px rgba(2, 6, 23, 0.36);
+  --pencil: #a89c8c;
+
+  --color-overlay: rgba(10, 8, 6, 0.72);
+  --shadow-elevated: 0 12px 24px rgba(0, 0, 0, 0.4);
+  --shadow-hover: 0 6px 14px rgba(0, 0, 0, 0.38);
 }
 
 :root {
@@ -161,88 +163,12 @@ html {
   animation: none !important;
 }
 
-/* Page & element transition helpers */
-@keyframes fadeInMove {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeSwap {
-  from {
-    opacity: 0;
-    transform: translateX(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-.animate-fadeInMove {
-  animation: fadeInMove var(--motion-page-duration) var(--motion-page-ease) both;
-}
-.animate-fadeSwap {
-  animation: fadeSwap var(--motion-page-duration) var(--motion-page-ease) both;
-}
-
-/* Safari-friendly mist overlay used in place of animating `filter: blur()`
-   which can cause heavy main-thread work and jank on Safari. The overlay
-   animates `opacity` only (GPU composited) and uses `translateZ(0)` to
-   encourage compositing. */
-.mist-overlay {
-  position: absolute;
-  inset: -12% -12% -12% -12%;
-  pointer-events: none;
-  z-index: 20;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(255, 255, 255, 0.36) 0%,
-    rgba(255, 255, 255, 0.12) 28%,
-    transparent 60%
-  );
-  will-change: opacity;
-  transform: translateZ(0);
-}
-
-/* Dark theme variant */
-.dark .mist-overlay {
-  background: radial-gradient(
-    ellipse at center,
-    rgba(0, 0, 0, 0.48) 0%,
-    rgba(0, 0, 0, 0.18) 28%,
-    transparent 60%
-  );
-}
-
 @media (hover: none), (pointer: coarse) {
   /* Disable hover transitions on touchscreens, but preserve intentional animations */
-  .hover-nonaccent,
-  .hover\:bg-subtle,
-  .hover\:bg-surface-alt,
-  .hover\:bg-accent-soft,
-  .hover\:bg-success-soft,
-  .hover\:bg-danger-soft,
-  .hover\:bg-success-hover,
-  .hover\:bg-subtle-hover,
   .hover-accent-fade,
-  .hover-change-color,
-  button:not(.bg-progress),
-  a:not(.bg-progress) {
+  button,
+  a {
     transition: none !important;
-  }
-}
-
-@keyframes fadeOut {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
   }
 }
 
@@ -304,123 +230,12 @@ html {
   animation: guideExitBack 0.22s cubic-bezier(0.4, 0, 0.55, 1) forwards;
 }
 
-/* Small utility for fade/slide used elsewhere */
-@keyframes fadeSlide {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.fade-slide {
-  animation: fadeSlide 0.35s ease both;
-}
-
-/* Subtle fade-in for deferred content */
-@keyframes fadeInSoft {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.fade-in-soft {
-  animation: fadeInSoft 0.2s ease-out both;
-}
-
-/* Habit animations */
-@keyframes habitAdd {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes habitRemove {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-}
-
-.habit-add {
-  animation: habitAdd 0.3s ease-out forwards;
-}
-
-.habit-remove {
-  animation: habitRemove 0.3s ease-in forwards;
-}
-
-/* Header-specific button visuals */
-header nav > ul > li > a,
-header button[aria-haspopup='menu'] {
-  transition:
-    background-color 0.18s var(--motion-page-ease),
-    color 0.18s var(--motion-page-ease),
-    box-shadow 0.18s var(--motion-page-ease),
-    border-color 0.18s var(--motion-page-ease);
-  background-color: transparent;
-  color: inherit;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  header nav > ul > li > a:not([aria-current='page']):hover,
-  header button[aria-haspopup='menu']:hover {
-    /* use the subtle hover token which is adapted per-theme for better contrast */
-    background-color: var(--color-subtle-hover);
-    box-shadow: none;
-  }
-}
-
-header nav > ul > li > a[aria-current='page'] {
-  border-color: transparent !important;
-  box-shadow: none;
-  background-color: var(--color-accent);
-  color: var(--color-accent-contrast);
-}
-
-header nav > ul > li > a[aria-current='page'] svg {
-  color: inherit;
-}
-
-header button[aria-haspopup='menu'] {
-  background-clip: padding-box;
-}
-
-/* Utility: only enable the title hover color on precise pointers */
-@media (hover: hover) and (pointer: fine) {
-  .hover-change-color:hover {
-    color: var(--color-text-secondary);
-  }
-}
-
 @layer utilities {
   .text-strong {
     color: var(--color-text-primary);
   }
   .text-muted {
     color: var(--color-text-secondary);
-  }
-  .text-soft {
-    color: var(--color-text-tertiary);
   }
   .text-inverse {
     color: var(--color-text-inverse);
@@ -438,15 +253,6 @@ header button[aria-haspopup='menu'] {
   .bg-subtle {
     background-color: var(--color-surface-alt);
   }
-  .bg-control {
-    background-color: var(--color-control-bg);
-  }
-  .bg-tile {
-    background-color: var(--color-tile);
-  }
-  .bg-chip {
-    background-color: var(--color-chip-bg);
-  }
   .bg-overlay {
     background-color: var(--color-overlay);
   }
@@ -457,20 +263,8 @@ header button[aria-haspopup='menu'] {
   .border-strong {
     border-color: var(--color-border-strong);
   }
-  .border-contrast {
-    border-color: var(--color-border-contrast);
-  }
-  .border-accent {
-    border-color: var(--color-accent);
-  }
-  .border-success {
-    border-color: var(--color-success);
-  }
   .border-danger {
     border-color: var(--color-danger);
-  }
-  .border-warning {
-    border-color: var(--color-warning);
   }
 
   .bg-accent {
@@ -479,18 +273,6 @@ header button[aria-haspopup='menu'] {
   }
   .text-accent {
     color: var(--color-accent);
-  }
-  .bg-accent-soft {
-    background-color: var(--color-accent-soft);
-  }
-  .bg-progress {
-    background-color: var(--color-accent);
-  }
-  .bg-progress-track {
-    background-color: var(--color-progress-track);
-  }
-  .text-success {
-    color: var(--color-success);
   }
   .bg-success {
     background-color: var(--color-success);
@@ -503,17 +285,9 @@ header button[aria-haspopup='menu'] {
     background-color: var(--color-danger);
     color: var(--color-text-inverse);
   }
-  .text-warning {
-    color: var(--color-warning);
-  }
 
   .shadow-elevated {
     box-shadow: var(--shadow-elevated);
-  }
-  .no-focus-ring:focus,
-  .no-focus-ring:focus-visible {
-    outline: none;
-    box-shadow: none;
   }
 
   /* Mobile tab bar: frosted/foggy glass with stronger translucency and blur */
@@ -548,246 +322,15 @@ header button[aria-haspopup='menu'] {
     border-color: color-mix(in srgb, var(--color-border-subtle) 40%, transparent);
     box-shadow: 0 12px 24px rgba(2, 6, 23, 0.34);
   }
-
-  /* Map common Tailwind neutral color utilities to theme tokens */
-  .text-neutral-900,
-  .text-neutral-800,
-  .text-neutral-700 {
-    color: var(--color-text-primary) !important;
-  }
-  .text-neutral-600,
-  .text-neutral-500 {
-    color: var(--color-text-secondary) !important;
-  }
-  .text-neutral-400,
-  .text-neutral-300,
-  .text-neutral-200 {
-    color: var(--color-text-tertiary) !important;
-  }
-  .dark .text-neutral-100,
-  .dark .text-neutral-200 {
-    color: var(--color-text-primary) !important;
-  }
-  .dark .text-neutral-300,
-  .dark .text-neutral-400 {
-    color: var(--color-text-secondary) !important;
-  }
-  .dark .text-neutral-500,
-  .dark .text-neutral-600 {
-    color: var(--color-text-tertiary) !important;
-  }
-
-  .border-neutral-200,
-  .border-neutral-300,
-  .border-neutral-400 {
-    border-color: var(--color-border-subtle) !important;
-  }
-  .dark .border-neutral-700,
-  .dark .border-neutral-800 {
-    border-color: var(--color-border-subtle) !important;
-  }
-  .border-neutral-900,
-  .dark .border-neutral-900 {
-    border-color: var(--color-border-contrast) !important;
-  }
-
-  .bg-white,
-  .bg-neutral-50 {
-    background-color: var(--color-surface-elevated) !important;
-  }
-  .dark .bg-black,
-  .dark .bg-neutral-950 {
-    background-color: var(--color-surface-elevated) !important;
-  }
-  .bg-neutral-100,
-  .bg-neutral-200 {
-    background-color: var(--color-surface-alt) !important;
-  }
-  .dark .bg-neutral-800,
-  .dark .bg-neutral-900 {
-    background-color: var(--color-surface-alt) !important;
-  }
-  .bg-gray-100,
-  .bg-gray-200,
-  .bg-gray-300 {
-    background-color: var(--color-surface-alt) !important;
-  }
-  .dark .bg-gray-200,
-  .dark .bg-gray-300 {
-    background-color: var(--color-surface-alt) !important;
-  }
-
-  .bg-black {
-    background-color: var(--color-accent) !important;
-    color: var(--color-accent-contrast) !important;
-  }
-  .dark .bg-white {
-    background-color: var(--color-accent) !important;
-    color: var(--color-accent-contrast) !important;
-  }
-  .text-white,
-  .dark .text-white {
-    color: var(--color-text-inverse) !important;
-  }
-  .text-black,
-  .dark .text-black {
-    color: var(--color-text-primary) !important;
-  }
-  /* Ensure weekstrip-day marked done uses accent color in both modes */
-  .weekstrip-done {
-    background-color: var(--color-accent) !important;
-    color: var(--color-accent-contrast) !important;
-  }
-  .text-black\/80,
-  .dark .text-black\/80 {
-    color: color-mix(in srgb, var(--color-text-primary) 80%, transparent) !important;
-  }
-  .text-black\/70,
-  .dark .text-black\/70 {
-    color: color-mix(in srgb, var(--color-text-primary) 70%, transparent) !important;
-  }
-  .text-black\/40,
-  .dark .text-black\/40 {
-    color: color-mix(in srgb, var(--color-text-primary) 40%, transparent) !important;
-  }
-
-  .text-red-500,
-  .dark .text-red-500 {
-    color: var(--color-danger) !important;
-  }
-  .border-red-500,
-  .dark .border-red-500 {
-    border-color: var(--color-danger) !important;
-  }
-  .bg-red-500,
-  .dark .bg-red-500 {
-    background-color: var(--color-danger) !important;
-    color: var(--color-text-inverse) !important;
-  }
-
-  .text-emerald-600,
-  .dark .text-emerald-500 {
-    color: var(--color-success) !important;
-  }
-  .border-emerald-600,
-  .dark .border-emerald-500 {
-    border-color: var(--color-success) !important;
-  }
-  .bg-emerald-600,
-  .dark .bg-emerald-500 {
-    background-color: var(--color-success) !important;
-    color: var(--color-text-inverse) !important;
-  }
-  .text-emerald-500 {
-    color: var(--color-success) !important;
-  }
-
-  /* Hide scrollbars where desired (e.g., EmojiPicker list) */
-  .no-scrollbar {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
-  }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none; /* Chrome, Safari */
-  }
 }
 
 @media (hover: hover) and (pointer: fine) {
   @layer utilities {
-    .hover-nonaccent:hover {
-      /* prefer the subtle hover mix so dark-mode shows a visible surface separation */
-      background-color: var(--color-subtle-hover);
-      color: var(--color-text-primary);
-    }
-    .hover\:bg-subtle:hover {
-      background-color: var(--color-surface-alt);
-    }
-    .hover\:bg-surface-alt:hover {
-      background-color: var(--color-surface-alt);
-    }
-    .hover\:bg-accent-soft:hover {
-      background-color: var(--color-accent-soft);
-    }
-    .hover\:bg-success-soft:hover {
-      background-color: var(--color-success-soft);
-    }
-    .hover\:bg-danger-soft:hover {
-      background-color: var(--color-danger-soft);
-    }
-    .hover\:bg-success-hover:hover {
-      background-color: var(--color-success-hover);
-    }
-    .hover\:bg-subtle-hover:hover {
-      background-color: var(--color-subtle-hover);
-    }
     .hover\:shadow-elevated:hover {
       box-shadow: var(--shadow-hover);
-    }
-    .hover\:bg-neutral-100:hover,
-    .hover\:bg-neutral-50:hover,
-    .hover\:bg-neutral-200:hover {
-      background-color: var(--color-surface-alt) !important;
-    }
-    .dark .hover\:bg-neutral-800:hover,
-    .dark .hover\:bg-neutral-900:hover {
-      background-color: var(--color-surface-alt) !important;
-    }
-    .hover\:bg-neutral-700:hover,
-    .dark .hover\:bg-neutral-300:hover {
-      background-color: var(--color-accent-soft) !important;
-    }
-    .hover\:bg-gray-200:hover,
-    .hover\:bg-gray-300:hover {
-      background-color: var(--color-surface-alt) !important;
-    }
-    .dark .hover\:bg-gray-200:hover,
-    .dark .hover\:bg-gray-300:hover {
-      background-color: var(--color-surface-alt) !important;
     }
     .hover-accent-fade:hover {
       opacity: 0.9;
     }
   }
-}
-
-/* Collectible icon flash animations */
-@keyframes collectibleGlowDark {
-  0% {
-    filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0)) brightness(1) saturate(1);
-    transform: translateZ(0) scale(1);
-  }
-  20% {
-    /* glow using current accent color in dark mode */
-    filter: drop-shadow(0 0 10px var(--color-accent)) brightness(1.5) saturate(1.3);
-    transform: translateZ(0) scale(1.06);
-  }
-  100% {
-    filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0)) brightness(1) saturate(1);
-    transform: translateZ(0) scale(1);
-  }
-}
-
-@keyframes collectibleShadowLight {
-  0% {
-    filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0));
-    transform: translateZ(0) scale(1);
-  }
-  20% {
-    /* brief black shadow pop for light mode */
-    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.75));
-    transform: translateZ(0) scale(1.04);
-  }
-  100% {
-    filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0));
-    transform: translateZ(0) scale(1);
-  }
-}
-
-/* Apply different animations based on theme */
-.collectible-flash {
-  display: inline-block; /* so filter/transform scopes to icon */
-  animation: collectibleShadowLight 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.dark .collectible-flash {
-  animation: collectibleGlowDark 640ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }

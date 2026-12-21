@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, X } from 'lucide-react';
+import { CheckIcon, CloseIcon, SearchIcon } from '@/shared/components/icons/DrawnIcons';
 
 interface ImageCropModalProps {
   open: boolean;
@@ -277,33 +277,31 @@ export default function ImageCropModal({
       onClick={beginClose}
     >
       <div
-        className={`w-full max-w-lg rounded-2xl border border-subtle bg-surface-elevated p-5 shadow-elevated transition-all duration-200 ${closing || entering ? 'opacity-0 scale-[0.95] translate-y-1' : 'opacity-100 scale-100 translate-y-0'}`}
+        className={`w-full max-w-md rounded-2xl border border-subtle bg-surface-elevated p-6 shadow-elevated transition-all duration-200 ${closing || entering ? 'opacity-0 scale-[0.95] translate-y-1' : 'opacity-100 scale-100 translate-y-0'}`}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-subtle pb-3">
-          <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-soft">Thumbnail</p>
-            <h2 id="image-crop-title" className="mt-2 text-xl font-semibold text-strong">
-              Adjust visible area
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              Drag the image and zoom in to choose the cover crop.
-            </p>
-          </div>
+        <div className="flex items-start justify-between gap-3">
+          <h2 id="image-crop-title" className="section-label !m-0 !text-2xl">
+            <span>Cover</span>
+          </h2>
           <button
             type="button"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-subtle text-muted hover-nonaccent"
+            className="pencil-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-strong transition hover:text-accent"
             onClick={beginClose}
             aria-label="Close image crop"
+            title="Close"
           >
-            <X className="h-4 w-4" />
+            <CloseIcon className="h-[18px] w-[18px]" />
           </button>
         </div>
+        <p className="font-display mt-2 text-[0.95rem] italic text-muted">
+          Drag the image and zoom to frame it.
+        </p>
 
         <div className="mt-4 space-y-4">
           <div className="flex justify-center">
             <div
-              className="relative overflow-hidden rounded-[1.5rem] border border-subtle bg-surface shadow-sm"
+              className="relative overflow-hidden border border-subtle bg-surface shadow-elevated"
               style={{ width: VIEWPORT_WIDTH, height: VIEWPORT_HEIGHT, touchAction: 'none' }}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -327,13 +325,12 @@ export default function ImageCropModal({
                   {loading ? 'Loading image…' : 'Choose an image to continue.'}
                 </div>
               )}
-              <div className="pointer-events-none absolute inset-0 rounded-[1.5rem] ring-1 ring-black/10" />
             </div>
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="thumbnail-zoom" className="flex items-center gap-2 text-sm text-muted">
-              <Search className="h-4 w-4" />
+            <label htmlFor="thumbnail-zoom" className="field-label flex items-center gap-2">
+              <SearchIcon className="h-4 w-4" />
               Zoom
             </label>
             <input
@@ -350,21 +347,16 @@ export default function ImageCropModal({
 
           {error ? <p className="text-sm text-danger">{error}</p> : null}
 
-          <div className="flex flex-wrap justify-end gap-2 border-t border-subtle pt-3">
+          <div className="flex justify-end">
             <button
               type="button"
-              className="rounded-xl border border-subtle px-3 py-2 text-sm text-strong hover-nonaccent"
-              onClick={beginClose}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="rounded-xl bg-accent px-3 py-2 text-sm font-medium text-inverse hover-accent-fade"
+              className="grid h-11 w-11 place-items-center rounded-full bg-accent text-inverse transition hover-accent-fade disabled:opacity-60"
               onClick={handleConfirm}
               disabled={!source || !imageSize}
+              aria-label="Use this crop"
+              title="Use this crop"
             >
-              Use image
+              <CheckIcon className="h-5 w-5" />
             </button>
           </div>
         </div>

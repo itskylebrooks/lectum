@@ -1,7 +1,14 @@
+import DrawnOval from '@/shared/components/icons/DrawnOval';
 import MobileTabBar from '@/shared/components/headers/MobileTabBar';
 import SettingsModal from '@/shared/components/modals/SettingsModal';
 import { useBookUiStore } from '@/shared/store/bookUi';
-import { ChartPie, Home, Library, PlusCircle, Settings as SettingsIcon } from 'lucide-react';
+import {
+  HomeIcon,
+  LibraryIcon,
+  PlusIcon,
+  SettingsIcon,
+  StatsIcon,
+} from '@/shared/components/icons/DrawnIcons';
 import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 
@@ -10,8 +17,13 @@ export default function AppHeader() {
   const openCreate = useBookUiStore((state) => state.openCreate);
   const location = useLocation();
   const navigate = useNavigate();
-  const navLinkBase =
-    'rounded-lg border border-subtle px-3 text-sm transition-colors duration-150 ease-in-out inline-flex items-center gap-2 h-10';
+  const navItems = [
+    { to: '/library', label: 'Library', Icon: LibraryIcon, end: false },
+    { to: '/', label: 'Home', Icon: HomeIcon, end: true },
+    { to: '/stats', label: 'Stats', Icon: StatsIcon, end: false },
+  ];
+  const iconButton =
+    'pencil-ring grid h-11 w-11 place-items-center rounded-full text-strong transition-colors duration-150 hover:text-accent';
 
   return (
     <>
@@ -20,54 +32,35 @@ export default function AppHeader() {
           <Link
             to="/"
             aria-label="Go to home"
-            className="inline-flex items-center h-10 text-2xl leading-none font-bold uppercase tracking-wider hover-change-color transition-colors"
+            className="brand-wordmark inline-flex h-10 items-center leading-none text-strong transition-colors hover:text-accent"
           >
             Lectum
           </Link>
         </div>
 
         <nav className="hidden sm:flex absolute left-1/2 -translate-x-1/2 z-10">
-          <ul className="flex items-center gap-2">
-            <li>
-              <NavLink
-                to="/library"
-                aria-label="Library"
-                title="Library"
-                className={({ isActive }: { isActive: boolean }) =>
-                  `${navLinkBase} ${isActive ? 'bg-accent text-inverse border-transparent hover-accent-fade' : 'text-strong hover-nonaccent'}`
-                }
-              >
-                <Library className="w-4 h-4" />
-                <span className="text-sm">Library</span>
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/"
-                end
-                aria-label="Home"
-                title="Home"
-                className={({ isActive }: { isActive: boolean }) =>
-                  `${navLinkBase} ${isActive ? 'bg-accent text-inverse border-transparent hover-accent-fade' : 'text-strong hover-nonaccent'}`
-                }
-              >
-                <Home className="w-4 h-4" />
-                <span className="text-sm">Home</span>
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/stats"
-                aria-label="Stats"
-                title="Stats"
-                className={({ isActive }: { isActive: boolean }) =>
-                  `${navLinkBase} ${isActive ? 'bg-accent text-inverse border-transparent hover-accent-fade' : 'text-strong hover-nonaccent'}`
-                }
-              >
-                <ChartPie className="w-4 h-4" />
-                <span className="text-sm">Stats</span>
-              </NavLink>
-            </li>
+          <ul className="flex items-center gap-3">
+            {navItems.map(({ to, label, Icon, end }) => (
+              <li key={to}>
+                <NavLink
+                  to={to}
+                  end={end}
+                  className={({ isActive }: { isActive: boolean }) =>
+                    `relative inline-flex h-11 items-center gap-2 px-4 text-[0.95rem] transition-colors duration-150 ${isActive ? 'font-semibold text-accent' : 'text-strong hover:text-accent'}`
+                  }
+                >
+                  {({ isActive }: { isActive: boolean }) => (
+                    <>
+                      {isActive ? (
+                        <DrawnOval className="inset-x-0 -inset-y-0.5 h-[calc(100%+4px)] w-full" />
+                      ) : null}
+                      <Icon className="h-[18px] w-[18px]" />
+                      <span>{label}</span>
+                    </>
+                  )}
+                </NavLink>
+              </li>
+            ))}
           </ul>
         </nav>
 
@@ -77,19 +70,21 @@ export default function AppHeader() {
             onClick={() => {
               openCreate(location.pathname === '/' ? 'reading' : 'next');
             }}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-subtle transition-colors duration-150 hover-nonaccent"
+            className={iconButton}
             aria-label="Add book"
+            title="Add a book"
           >
-            <PlusCircle className="w-4 h-4" />
+            <PlusIcon className="h-[18px] w-[18px]" />
           </button>
 
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-subtle transition-colors duration-150 hover-nonaccent"
+            className={iconButton}
             aria-label="Settings"
+            title="Settings"
           >
-            <SettingsIcon className="w-4 h-4" />
+            <SettingsIcon className="h-[18px] w-[18px]" />
           </button>
         </div>
       </header>

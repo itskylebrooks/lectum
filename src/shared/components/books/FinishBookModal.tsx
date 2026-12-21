@@ -1,15 +1,9 @@
 import type { BookFinishValues, BookRating, BookWithThumbnail } from '@/shared/types';
-import BookBadge from '@/shared/components/books/BookBadge';
-import {
-  getBookRatingFromIndex,
-  getBookRatingIndex,
-  RATING_META,
-  RATING_ORDER,
-} from '@/shared/utils/bookPresentation';
+import { RATING_META, RATING_ORDER } from '@/shared/utils/bookPresentation';
 import { todayDateInputValue } from '@/shared/utils/date';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { CheckIcon, CloseIcon } from '@/shared/components/icons/DrawnIcons';
 
 interface FinishBookModalProps {
   open: boolean;
@@ -53,108 +47,76 @@ export default function FinishBookModal({ open, book, onClose, onSave }: FinishB
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[95] flex items-center justify-center bg-overlay/90 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[95] flex items-center justify-center bg-overlay p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-[2rem] border border-subtle bg-surface-elevated p-5 shadow-elevated sm:p-6"
+        className="w-full max-w-[24rem] rounded-2xl border border-subtle bg-surface-elevated p-6 shadow-elevated"
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="finish-book-title"
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 id="finish-book-title" className="text-2xl font-semibold text-strong">
-              Finish "{book.title}"
-            </h2>
-            <p className="mt-2 text-sm text-muted">
-              Add the date you finished it and how it landed for you.
-            </p>
-          </div>
+        <div className="flex items-start justify-between gap-3">
+          <h2 id="finish-book-title" className="section-label !m-0 !text-2xl">
+            <span>Finished</span>
+          </h2>
           <button
             type="button"
-            className="rounded-full border border-subtle p-2 text-muted hover-nonaccent"
+            className="pencil-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-strong transition hover:text-accent"
             onClick={onClose}
-            aria-label="Close finish modal"
+            aria-label="Close"
+            title="Close"
           >
-            <X className="h-4 w-4" />
+            <CloseIcon className="h-[18px] w-[18px]" />
           </button>
         </div>
+        <p className="font-display mt-3 text-lg italic leading-snug text-strong">{book.title}</p>
 
-        <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
-          <label className="block space-y-2">
-            <span className="text-sm font-medium text-strong">Date finished</span>
+        <form className="mt-5 space-y-6" onSubmit={handleSubmit}>
+          <label className="block">
+            <span className="field-label">On</span>
             <input
               type="date"
               value={dateFinished}
               onChange={(event) => setDateFinished(event.target.value)}
-              className="w-full rounded-2xl border border-subtle bg-control px-4 py-3 text-sm text-strong outline-none focus:border-contrast"
+              className="pencil-input"
             />
           </label>
 
-          <div className="space-y-3">
-            <p className="text-sm font-medium text-strong">Rating</p>
-            <div className="rounded-[1.5rem] border border-subtle bg-surface p-4">
-              <div className="flex items-center justify-between gap-3">
-                <BookBadge tone={selectedRating.tone}>{selectedRating.label}</BookBadge>
-                <span className="text-xs uppercase tracking-[0.22em] text-soft">
-                  {getBookRatingIndex(rating) + 1}/{RATING_ORDER.length}
-                </span>
-              </div>
-
-              <div className="mt-4">
-                <input
-                  type="range"
-                  min={0}
-                  max={RATING_ORDER.length - 1}
-                  step={1}
-                  value={getBookRatingIndex(rating)}
-                  onChange={(event) =>
-                    setRating(getBookRatingFromIndex(Number(event.target.value)))
-                  }
-                  className="h-2 w-full cursor-pointer appearance-none rounded-full bg-progress-track"
-                  style={{ accentColor: 'var(--color-accent)' }}
-                  aria-label="Rating slider"
-                />
-                <div className="mt-3 grid grid-cols-5 gap-2 text-center">
-                  {RATING_ORDER.map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      className={`rounded-xl px-2 py-2 text-[11px] transition ${
-                        rating === value
-                          ? 'bg-accent text-inverse'
-                          : 'text-muted hover:bg-subtle hover:text-strong'
-                      }`}
-                      onClick={() => setRating(value)}
-                    >
-                      {RATING_META[value].shortLabel}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <p className="mt-4 text-sm text-muted">{selectedRating.description}</p>
+          <div>
+            <p id="finish-rating" className="field-label">
+              How was it?
+            </p>
+            <div className="-ml-2.5 mt-1 flex flex-wrap gap-x-0.5" aria-labelledby="finish-rating">
+              {RATING_ORDER.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={rating === value}
+                  className="pencil-choice h-10 rounded-full px-2.5 text-[0.95rem]"
+                  onClick={() => setRating(value)}
+                >
+                  {RATING_META[value].label}
+                </button>
+              ))}
             </div>
+            <p className="font-display mt-2 min-h-[3rem] text-[0.95rem] italic text-muted">
+              {selectedRating.description}
+            </p>
           </div>
 
           {error ? <p className="text-sm text-danger">{error}</p> : null}
 
-          <div className="flex flex-wrap justify-end gap-2">
-            <button
-              type="button"
-              className="rounded-2xl border border-subtle px-4 py-3 text-sm text-strong hover-nonaccent"
-              onClick={onClose}
-            >
-              Cancel
-            </button>
+          <div className="flex justify-end">
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-2xl bg-accent px-4 py-3 text-sm font-medium text-inverse hover-accent-fade disabled:opacity-60"
+              className="grid h-11 w-11 place-items-center rounded-full bg-accent text-inverse transition hover-accent-fade disabled:opacity-60"
+              aria-label="Mark as finished"
+              title="Mark as finished"
             >
-              {submitting ? 'Saving…' : 'Save completion'}
+              <CheckIcon className="h-5 w-5" />
             </button>
           </div>
         </form>

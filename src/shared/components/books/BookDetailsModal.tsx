@@ -1,4 +1,3 @@
-import BookBadge from '@/shared/components/books/BookBadge';
 import BookCover from '@/shared/components/books/BookCover';
 import { usePreferencesStore } from '@/shared/store/preferences';
 import type { BookWithThumbnail } from '@/shared/types';
@@ -8,7 +7,15 @@ import {
   formatBookRatingLabel,
 } from '@/shared/utils/bookPresentation';
 import { formatDisplayDate } from '@/shared/utils/date';
-import { X } from 'lucide-react';
+import {
+  CheckIcon,
+  CloseIcon,
+  EditIcon,
+  HeartIcon,
+  PlayIcon,
+  ReopenIcon,
+  TrashIcon,
+} from '@/shared/components/icons/DrawnIcons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -111,81 +118,82 @@ export default function BookDetailsModal({
       onClick={beginClose}
     >
       <div
-        className={`w-full max-w-[20rem] sm:max-w-[22rem] rounded-2xl border border-subtle bg-surface-elevated shadow-elevated overflow-y-auto max-h-[90vh] ring-1 ring-black/5 dark:ring-neutral-700/5 relative transition-all duration-200 ${closing || entering ? 'opacity-0 scale-[0.95] translate-y-1' : 'opacity-100 scale-100 translate-y-0'}`}
+        className={`relative max-h-[90vh] w-full max-w-[21rem] overflow-y-auto rounded-2xl border border-subtle bg-surface-elevated shadow-elevated sm:max-w-[23rem] transition-all duration-200 ${closing || entering ? 'opacity-0 scale-[0.95] translate-y-1' : 'opacity-100 scale-100 translate-y-0'}`}
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="book-details-title"
       >
-        <div className="p-5 sm:p-6">
-          <div className="mb-5 flex items-start justify-between gap-3">
-            <div className="flex min-h-8 flex-wrap items-center gap-2">
-              <BookBadge tone="neutral">{formatBookFormatLabel(book.format)}</BookBadge>
-              <BookBadge tone="neutral">{formatBookCategoryLabel(book.category)}</BookBadge>
-              <BookBadge tone="neutral">{book.publicationYear}</BookBadge>
-            </div>
-
+        <div className="p-6">
+          <div className="flex justify-end">
             <button
               type="button"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-control text-muted hover-nonaccent"
+              className="pencil-ring -mr-1 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full text-strong transition hover:text-accent"
               onClick={beginClose}
               aria-label="Close details"
+              title="Close"
             >
-              <X className="h-4 w-4" />
+              <CloseIcon className="h-[18px] w-[18px]" />
             </button>
           </div>
 
-          <div className="space-y-4">
-            <div className="flex justify-center">
-              <BookCover
-                title={book.title}
-                author={book.author}
-                thumbnailDataUrl={book.thumbnailDataUrl}
-                accentSeed={book.id}
-                className="h-64 w-44 shadow-sm"
-              />
-            </div>
-
-            <div className="space-y-2 text-sm text-muted">
+          <div className="-mt-4 flex flex-col items-center text-center">
+            <BookCover
+              title={book.title}
+              author={book.author}
+              thumbnailDataUrl={book.thumbnailDataUrl}
+              accentSeed={book.id}
+              className="!h-60 !w-40 shadow-elevated"
+            />
+            <h2
+              id="book-details-title"
+              className="font-display mt-6 text-2xl font-semibold leading-tight text-strong"
+            >
+              {book.title}
+            </h2>
+            <p className="mt-1 text-[0.95rem] text-muted">{book.author}</p>
+            <p className="font-mono-ui mt-3 text-xs text-muted">
+              {formatBookFormatLabel(book.format)} · {formatBookCategoryLabel(book.category)}
+              {book.publicationYear ? ` · ${book.publicationYear}` : ''}
+            </p>
+            <p className="font-display mt-4 inline-flex items-center gap-1.5 text-[1.05rem] italic text-strong">
               {isFinished && finishedDate ? (
-                <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-strong">
-                  <span>{formatDisplayDate(finishedDate, dateFormat)}</span>
-                  {rating ? (
-                    <>
-                      <span aria-hidden="true">•</span>
-                      <span>{formatBookRatingLabel(rating)}</span>
-                    </>
+                <>
+                  {rating === 'loved' ? (
+                    <HeartIcon className="h-4 w-4 fill-current text-accent" aria-hidden />
                   ) : null}
-                </div>
-              ) : null}
-
-              {isReading && (
-                <div>
-                  <p className="text-center text-strong">Reading</p>
-                </div>
+                  {rating ? `${formatBookRatingLabel(rating)}, ` : ''}finished{' '}
+                  {formatDisplayDate(finishedDate, dateFormat)}
+                </>
+              ) : isReading ? (
+                'Reading now'
+              ) : (
+                'Up next'
               )}
-            </div>
+            </p>
           </div>
 
           {actionError ? <p className="mt-4 text-sm text-danger">{actionError}</p> : null}
 
           {/* Buttons Below All Columns */}
-          <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className="mt-7 flex flex-row-reverse items-center justify-center gap-4">
             {isReading ? (
               <button
                 type="button"
-                className="w-full rounded-xl border border-subtle px-3 py-2 text-sm text-strong hover-nonaccent sm:order-3"
+                className="pencil-ring grid h-11 w-11 place-items-center rounded-full text-strong transition hover:text-accent disabled:opacity-50"
                 onClick={() => {
                   onFinish(book.id);
                   beginClose();
                 }}
+                aria-label="Mark as finished"
+                title="Finished it"
               >
-                Finish
+                <CheckIcon className="h-5 w-5" aria-hidden />
               </button>
             ) : isFinished ? (
               <button
                 type="button"
-                className="w-full rounded-xl border border-subtle px-3 py-2 text-sm text-strong hover-nonaccent sm:order-3"
+                className="pencil-ring grid h-11 w-11 place-items-center rounded-full text-strong transition hover:text-accent disabled:opacity-50"
                 onClick={async () => {
                   setActionPending(true);
                   setActionError(null);
@@ -199,13 +207,15 @@ export default function BookDetailsModal({
                   }
                 }}
                 disabled={actionPending}
+                aria-label="Reopen"
+                title="Reopen"
               >
-                Reopen
+                <ReopenIcon className="h-[18px] w-[18px]" aria-hidden />
               </button>
             ) : (
               <button
                 type="button"
-                className="w-full rounded-xl border border-subtle px-3 py-2 text-sm text-strong hover-nonaccent sm:order-3"
+                className="pencil-ring grid h-11 w-11 place-items-center rounded-full text-strong transition hover:text-accent disabled:opacity-50"
                 onClick={async () => {
                   setActionPending(true);
                   setActionError(null);
@@ -219,30 +229,36 @@ export default function BookDetailsModal({
                   }
                 }}
                 disabled={actionPending}
+                aria-label="Start"
+                title="Start reading"
               >
-                Start
+                <PlayIcon className="h-[18px] w-[18px] translate-x-px" aria-hidden />
               </button>
             )}
 
             <button
               type="button"
-              className="w-full rounded-xl border border-subtle px-3 py-2 text-sm text-strong hover-nonaccent sm:order-2"
+              className="pencil-ring grid h-11 w-11 place-items-center rounded-full text-strong transition hover:text-accent"
               onClick={() => {
                 onEdit(book.id);
                 beginClose();
               }}
+              aria-label="Edit"
+              title="Edit"
             >
-              Edit
+              <EditIcon className="h-[18px] w-[18px]" aria-hidden />
             </button>
 
             <button
               type="button"
-              className="w-full rounded-xl border border-subtle px-3 py-2 text-sm text-danger hover:bg-danger hover:text-inverse sm:order-1"
+              className="pencil-ring pencil-ring--danger grid h-11 w-11 place-items-center rounded-full text-danger transition hover:opacity-75"
               onClick={() => {
                 onDelete(book.id);
               }}
+              aria-label="Delete"
+              title="Delete"
             >
-              Delete
+              <TrashIcon className="h-[18px] w-[18px]" aria-hidden />
             </button>
           </div>
         </div>

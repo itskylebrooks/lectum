@@ -1,4 +1,5 @@
-import { Check, ChevronDown } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon } from '@/shared/components/icons/DrawnIcons';
+import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 export interface DropdownSelectOption<T extends string> {
@@ -7,17 +8,27 @@ export interface DropdownSelectOption<T extends string> {
 }
 
 interface DropdownSelectProps<T extends string> {
+  /** Accessible name for the control and its list. */
   label: string;
   value: T;
   options: Array<DropdownSelectOption<T>>;
   onChange: (value: T) => void;
+  /** Replaces the default text trigger, e.g. with an icon. */
+  trigger?: ReactNode;
+  triggerClassName?: string;
+  align?: 'start' | 'end';
 }
 
+/** A word you can click to change it: shown as text with a pencil underline,
+ * opening a small paper menu. */
 export default function DropdownSelect<T extends string>({
   label,
   value,
   options,
   onChange,
+  trigger,
+  triggerClassName,
+  align = 'start',
 }: DropdownSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -52,46 +63,54 @@ export default function DropdownSelect<T extends string>({
   }, [open]);
 
   return (
-    <div ref={rootRef} className="space-y-2">
-      <p className="text-center text-xs uppercase tracking-[0.2em] text-soft">{label}</p>
-      <div className="relative">
-        <button
-          type="button"
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          onClick={() => setOpen((current) => !current)}
-          className="flex h-10 w-full items-center justify-between gap-3 rounded-lg border border-subtle bg-transparent px-3 text-left text-sm font-medium text-strong outline-none transition-colors duration-150 hover-nonaccent focus:border-contrast"
-        >
-          <span className="truncate">{selectedOption.label}</span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-soft" />
-        </button>
+    <div ref={rootRef} className="relative inline-block">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={trigger ? label : `${label}: ${selectedOption.label}`}
+        title={trigger ? label : undefined}
+        onClick={() => setOpen((current) => !current)}
+        className={
+          triggerClassName ??
+          'pencil-select inline-flex h-10 items-center gap-1 whitespace-nowrap text-[0.95rem] text-strong'
+        }
+      >
+        {trigger ?? (
+          <>
+            <span>{selectedOption.label}</span>
+            <ChevronDownIcon className="h-3.5 w-3.5 shrink-0 text-muted" />
+          </>
+        )}
+      </button>
 
-        {open ? (
-          <div className="absolute left-0 right-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-subtle bg-surface-elevated shadow-elevated">
-            <div className="max-h-64 overflow-y-auto p-2" role="listbox" aria-label={label}>
-              {options.map((option) => {
-                const isSelected = option.value === value;
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    onClick={() => {
-                      onChange(option.value);
-                      setOpen(false);
-                    }}
-                    className={`flex h-10 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm font-medium transition-colors duration-150 ${isSelected ? 'bg-accent text-inverse shadow-elevated' : 'text-strong hover-nonaccent'}`}
-                  >
-                    <span>{option.label}</span>
-                    {isSelected ? <Check className="h-4 w-4 shrink-0" /> : null}
-                  </button>
-                );
-              })}
-            </div>
+      {open ? (
+        <div
+          className={`paper-menu absolute top-full z-30 mt-1 min-w-[11rem] ${align === 'end' ? 'right-0' : 'left-0'}`}
+        >
+          <div className="max-h-72 overflow-y-auto py-1.5" role="listbox" aria-label={label}>
+            {options.map((option) => {
+              const isSelected = option.value === value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    onChange(option.value);
+                    setOpen(false);
+                  }}
+                  className={`flex h-10 w-full items-center justify-between gap-4 px-4 text-left text-[0.95rem] transition-colors duration-150 hover:bg-[var(--color-subtle-hover)] ${isSelected ? 'text-accent' : 'text-strong'}`}
+                >
+                  <span>{option.label}</span>
+                  {isSelected ? <CheckIcon className="h-4 w-4 shrink-0" /> : null}
+                </button>
+              );
+            })}
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -1,9 +1,13 @@
+import BookCover from '@/shared/components/books/BookCover';
 import BookDetailsModal from '@/shared/components/books/BookDetailsModal';
-import BookThumbnailCard from '@/shared/components/books/BookThumbnailCard';
+import { CheckIcon, PlayIcon } from '@/shared/components/icons/DrawnIcons';
 import { useBookUiStore } from '@/shared/store/bookUi';
 import { useBookStore } from '@/shared/store/books';
+import type { BookWithThumbnail } from '@/shared/types';
 import { selectNextBooks, selectReadingBooks } from '@/shared/utils/stats';
 import { useState } from 'react';
+
+const FORMAT_LABEL = { print: 'Print', digital: 'Digital', audiobook: 'Audiobook' } as const;
 
 export default function Home() {
   const books = useBookStore((state) => state.books);
@@ -20,48 +24,76 @@ export default function Home() {
   const selectedBookData = books.find((b) => b.id === selectedBook) ?? null;
 
   return (
-    <div className="mt-4 space-y-4">
-      <section className="space-y-4">
-        <div className="text-center uppercase tracking-wider text-sm md:text-base font-semibold text-muted">
-          READING
-        </div>
+    <div className="home-layout mt-6 space-y-10">
+      <section aria-labelledby="home-reading">
+        <h2 id="home-reading" className="section-label">
+          <span>Reading now</span>
+        </h2>
 
         {readingBooks.length === 0 ? (
-          <div className="rounded-2xl border border-subtle bg-surface p-8 text-center">
-            <p className="text-lg font-medium text-strong">Nothing marked as reading yet.</p>
-          </div>
+          <p className="empty-note">
+            Nothing open right now. Start something from Up next, or add a book with the plus.
+          </p>
         ) : (
-          <div className="grid w-full grid-cols-2 justify-items-center gap-2 sm:mx-auto sm:max-w-[46rem] sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+          <ul className="mx-auto mt-5 max-w-[46rem] space-y-6">
             {readingBooks.map((book) => (
-              <BookThumbnailCard
+              <ReadingRow
                 key={book.id}
                 book={book}
-                onClick={() => setSelectedBook(book.id)}
+                onOpen={() => setSelectedBook(book.id)}
+                onFinish={() => openFinish(book.id)}
               />
             ))}
-          </div>
+          </ul>
         )}
       </section>
 
-      <section className="space-y-4">
-        <div className="text-center uppercase tracking-wider text-sm md:text-base font-semibold text-muted">
-          NEXT
-        </div>
+      <section aria-labelledby="home-next">
+        <h2 id="home-next" className="section-label">
+          <span>Up next</span>
+        </h2>
 
         {nextBooks.length === 0 ? (
-          <div className="rounded-2xl border border-subtle bg-surface p-8 text-center">
-            <p className="text-lg font-medium text-strong">Nothing waiting in your next list.</p>
-          </div>
+          <p className="empty-note">Nothing waiting. Books you add go here until you start them.</p>
         ) : (
-          <div className="grid w-full grid-cols-2 justify-items-center gap-2 sm:mx-auto sm:max-w-[46rem] sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
-            {nextBooks.map((book) => (
-              <BookThumbnailCard
-                key={book.id}
-                book={book}
-                onClick={() => setSelectedBook(book.id)}
-              />
+          <ol className="mx-auto mt-3 max-w-[46rem]">
+            {nextBooks.map((book, index) => (
+              <li key={book.id} className="next-row">
+                <button
+                  type="button"
+                  onClick={() => setSelectedBook(book.id)}
+                  className="flex min-w-0 flex-1 items-center gap-4 py-2.5 text-left"
+                  aria-label={`Open ${book.title} by ${book.author}`}
+                >
+                  <span className="font-mono-ui w-6 shrink-0 text-xs text-accent">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <BookCover
+                    title={book.title}
+                    author={book.author}
+                    thumbnailDataUrl={book.thumbnailDataUrl}
+                    accentSeed={book.id}
+                    className="!h-[3.75rem] !w-10 !p-0 [&>span]:hidden"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="font-display block truncate text-lg leading-snug text-strong">
+                      {book.title}
+                    </span>
+                    <span className="block truncate text-sm text-muted">{book.author}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startBook(book.id)}
+                  className="pencil-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-strong transition hover:text-accent"
+                  aria-label={`Start reading ${book.title}`}
+                  title="Start reading"
+                >
+                  <PlayIcon className="h-4 w-4 translate-x-px" />
+                </button>
+              </li>
             ))}
-          </div>
+          </ol>
         )}
       </section>
 
@@ -76,5 +108,59 @@ export default function Home() {
         onStartReading={startBook}
       />
     </div>
+  );
+}
+
+function ReadingRow({
+  book,
+  onOpen,
+  onFinish,
+}: {
+  book: BookWithThumbnail;
+  onOpen: () => void;
+  onFinish: () => void;
+}) {
+  return (
+    <li className="flex items-center gap-5">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="shrink-0 transition-transform duration-200 hover:-translate-y-0.5"
+        aria-label={`Open ${book.title} by ${book.author}`}
+      >
+        <BookCover
+          title={book.title}
+          author={book.author}
+          thumbnailDataUrl={book.thumbnailDataUrl}
+          accentSeed={book.id}
+          className="!h-36 !w-24 lg:!h-44 lg:!w-[7.25rem]"
+        />
+      </button>
+      <div className="min-w-0 flex-1">
+        <button type="button" onClick={onOpen} className="block max-w-full text-left">
+          <span className="font-display block text-2xl font-semibold leading-tight text-strong lg:text-[1.75rem]">
+            {book.title}
+          </span>
+          <span className="mt-1 block text-sm text-muted">
+            {book.author}
+            {book.publicationYear ? `, ${book.publicationYear}` : ''}
+          </span>
+        </button>
+        <div className="mt-4 flex items-center gap-3">
+          <span className="font-mono-ui text-xs text-muted">
+            {FORMAT_LABEL[book.format]} · {book.category === 'fiction' ? 'Fiction' : 'Non-fiction'}
+          </span>
+          <button
+            type="button"
+            onClick={onFinish}
+            className="pencil-ring ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full text-accent transition hover:opacity-80"
+            aria-label={`Finish ${book.title}`}
+            title="Finished it"
+          >
+            <CheckIcon className="h-5 w-5" />
+          </button>
+        </div>
+      </div>
+    </li>
   );
 }
