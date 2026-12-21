@@ -86,7 +86,7 @@ export default function DropdownSelect<T extends string>({
 
       {open ? (
         <div
-          className={`paper-menu absolute top-full z-30 mt-1 min-w-[11rem] ${align === 'end' ? 'right-0' : 'left-0'}`}
+          className={`paper-menu fade-in-quick absolute top-full z-30 mt-1 min-w-[11rem] ${align === 'end' ? 'right-0' : 'left-0'}`}
         >
           <div className="max-h-72 overflow-y-auto py-1.5" role="listbox" aria-label={label}>
             {options.map((option) => {

@@ -1,3 +1,4 @@
+import BookCover from '@/shared/components/books/BookCover';
 import ImageCropModal from '@/shared/components/books/ImageCropModal';
 import type {
   BookCategory,
@@ -262,7 +263,7 @@ export default function BookEditorModal({
         onClick={beginClose}
       >
         <div
-          className={`max-h-[92vh] w-full max-w-[28rem] overflow-y-auto rounded-2xl border border-subtle bg-surface-elevated p-6 shadow-elevated transition-all duration-200 sm:p-6 ${closing || entering ? 'opacity-0 scale-[0.95] -translate-y-1' : 'opacity-100 scale-100 translate-y-0'}`}
+          className={`max-h-[92vh] w-full max-w-[28rem] overflow-y-auto rounded-2xl border border-subtle bg-surface-elevated p-6 shadow-elevated paper-sheet ${closing || entering ? 'paper-sheet--away' : ''}`}
           onClick={(event) => event.stopPropagation()}
           role="dialog"
           aria-modal="true"
@@ -418,8 +419,7 @@ export default function BookEditorModal({
                     ) : null}
 
                     {layer.idx === 4 ? (
-                      <div className="space-y-2">
-                        <span className="field-label">Cover</span>
+                      <div className="flex flex-col items-center pt-1 text-center">
                         <input
                           ref={fileInputRef}
                           type="file"
@@ -427,56 +427,55 @@ export default function BookEditorModal({
                           className="hidden"
                           onChange={handleThumbnailChange}
                         />
-                        <div className="flex items-center gap-4 pt-1">
+                        <BookCover
+                          title={title.trim() || 'Untitled'}
+                          author={author.trim() || 'Unknown'}
+                          thumbnailDataUrl={thumbnailDataUrl}
+                          accentSeed={book?.id}
+                          className="!h-48 !w-32 shadow-elevated"
+                        />
+                        <p className="font-display mt-4 max-w-[16rem] text-[0.95rem] italic leading-snug text-muted">
+                          {thumbnailDataUrl
+                            ? 'Your own cover.'
+                            : 'A cloth cover made from the title. Add a picture to use your own.'}
+                        </p>
+                        <div className="mt-3 flex items-center gap-2">
+                          <button
+                            type="button"
+                            className="pencil-ring grid h-11 w-11 place-items-center rounded-full text-strong transition hover:text-accent"
+                            onClick={() => fileInputRef.current?.click()}
+                            aria-label={
+                              thumbnailDataUrl ? 'Replace cover image' : 'Choose cover image'
+                            }
+                            title={thumbnailDataUrl ? 'Replace image' : 'Choose an image'}
+                          >
+                            <UploadIcon className="h-[18px] w-[18px]" />
+                          </button>
                           {thumbnailDataUrl ? (
-                            <img
-                              src={thumbnailDataUrl}
-                              alt="Chosen cover"
-                              className="book-cover h-[4.5rem] w-12 border border-subtle object-cover"
-                            />
-                          ) : (
-                            <span className="grid h-[4.5rem] w-12 place-items-center border border-dashed border-[var(--color-border-strong)] text-muted">
-                              <ImageIcon className="h-4 w-4" />
-                            </span>
-                          )}
-                          <div className="flex items-center gap-1">
                             <button
                               type="button"
                               className="pencil-ring grid h-11 w-11 place-items-center rounded-full text-strong transition hover:text-accent"
-                              onClick={() => fileInputRef.current?.click()}
-                              aria-label={
-                                thumbnailDataUrl ? 'Replace cover image' : 'Choose cover image'
-                              }
-                              title={thumbnailDataUrl ? 'Replace image' : 'Choose an image'}
+                              onClick={() => {
+                                setCropSource(thumbnailDataUrl);
+                                setCropMimeType('image/jpeg');
+                              }}
+                              aria-label="Adjust cover image"
+                              title="Adjust"
                             >
-                              <UploadIcon className="h-[18px] w-[18px]" />
+                              <ImageIcon className="h-[18px] w-[18px]" />
                             </button>
-                            {thumbnailDataUrl ? (
-                              <button
-                                type="button"
-                                className="pencil-ring grid h-11 w-11 place-items-center rounded-full text-strong transition hover:text-accent"
-                                onClick={() => {
-                                  setCropSource(thumbnailDataUrl);
-                                  setCropMimeType('image/jpeg');
-                                }}
-                                aria-label="Adjust cover image"
-                                title="Adjust"
-                              >
-                                <ImageIcon className="h-[18px] w-[18px]" />
-                              </button>
-                            ) : null}
-                            {thumbnailDataUrl ? (
-                              <button
-                                type="button"
-                                className="pencil-ring pencil-ring--danger grid h-11 w-11 place-items-center rounded-full text-danger transition hover:opacity-80"
-                                onClick={() => setThumbnailDataUrl(null)}
-                                aria-label="Remove cover image"
-                                title="Remove image"
-                              >
-                                <TrashIcon className="h-[18px] w-[18px]" />
-                              </button>
-                            ) : null}
-                          </div>
+                          ) : null}
+                          {thumbnailDataUrl ? (
+                            <button
+                              type="button"
+                              className="pencil-ring pencil-ring--danger grid h-11 w-11 place-items-center rounded-full text-danger transition hover:opacity-80"
+                              onClick={() => setThumbnailDataUrl(null)}
+                              aria-label="Remove cover image"
+                              title="Remove image"
+                            >
+                              <TrashIcon className="h-[18px] w-[18px]" />
+                            </button>
+                          ) : null}
                         </div>
                       </div>
                     ) : null}

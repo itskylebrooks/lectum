@@ -176,41 +176,41 @@ html {
 @keyframes guideEnterForward {
   from {
     opacity: 0;
-    transform: translateX(26px) scale(0.985);
+    transform: translateX(16px);
   }
   to {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translateX(0);
   }
 }
 @keyframes guideExitForward {
   from {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translateX(0);
   }
   to {
     opacity: 0;
-    transform: translateX(-24px) scale(0.985);
+    transform: translateX(-14px);
   }
 }
 @keyframes guideEnterBack {
   from {
     opacity: 0;
-    transform: translateX(-26px) scale(0.985);
+    transform: translateX(-16px);
   }
   to {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translateX(0);
   }
 }
 @keyframes guideExitBack {
   from {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translateX(0);
   }
   to {
     opacity: 0;
-    transform: translateX(24px) scale(0.985);
+    transform: translateX(14px);
   }
 }
 .guide-step-layer {
@@ -218,16 +218,16 @@ html {
   inset: 0;
 }
 .guide-step-enter-forward {
-  animation: guideEnterForward 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: guideEnterForward 0.24s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .guide-step-exit-forward {
-  animation: guideExitForward 0.22s cubic-bezier(0.4, 0, 0.55, 1) forwards;
+  animation: guideExitForward 0.18s cubic-bezier(0.4, 0, 0.55, 1) forwards;
 }
 .guide-step-enter-back {
-  animation: guideEnterBack 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: guideEnterBack 0.24s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .guide-step-exit-back {
-  animation: guideExitBack 0.22s cubic-bezier(0.4, 0, 0.55, 1) forwards;
+  animation: guideExitBack 0.18s cubic-bezier(0.4, 0, 0.55, 1) forwards;
 }
 
 @layer utilities {

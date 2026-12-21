@@ -50,6 +50,12 @@
 
           apply();
 
+          // Palette (oxblood is the stylesheet default)
+          var palette = localStorage.getItem('lectum-palette');
+          if (palette && palette !== 'oxblood') {
+            document.documentElement.setAttribute('data-palette', palette);
+          }
+
           if (mq) {
             var onChange = function (e) {
               var t = localStorage.getItem(STORAGE_KEY) || 'system';

@@ -281,9 +281,21 @@ header.sticky::after {
   position: absolute;
   inset: 1px -2px;
   background: var(--color-accent);
-  -webkit-mask: var(--mark-oval) center / 100% 100% no-repeat;
-  mask: var(--mark-oval) center / 100% 100% no-repeat;
+  /* The oval, revealed by a sweep that follows its stroke: drawn, not faded */
+  -webkit-mask:
+    var(--mark-oval) center / 100% 100% no-repeat,
+    conic-gradient(from 300deg, #000 var(--sweep), transparent 0);
+  -webkit-mask-composite: source-in;
+  mask:
+    var(--mark-oval) center / 100% 100% no-repeat,
+    conic-gradient(from 300deg, #000 var(--sweep), transparent 0);
+  mask-composite: intersect;
   pointer-events: none;
+}
+/* Only a fresh pick draws its circle; choices already set when a dialog
+ * opens appear drawn. See shared/utils/pencilChoice.ts. */
+.pencil-choice[data-picked]::before {
+  animation: pencil-sweep 380ms cubic-bezier(0.55, 0.1, 0.35, 1) both;
 }
 
 /* ---------- Library ---------- */
@@ -434,6 +446,35 @@ header.sticky::after {
   position: relative;
   padding-bottom: 0.5rem;
 }
+/* The filter panel unfolds and folds away; the choices inside stay still */
+.filter-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.25, 0.8, 0.3, 1),
+    opacity 180ms ease-out,
+    visibility 0s linear 240ms;
+}
+.filter-collapse--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.25, 0.8, 0.3, 1),
+    opacity 180ms ease-out 40ms,
+    visibility 0s;
+}
+.filter-panel .pencil-choice::before {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-collapse,
+  .filter-collapse--open {
+    transition: none;
+  }
+}
 .filter-panel::after {
   content: '';
   position: absolute;
@@ -445,4 +486,138 @@ header.sticky::after {
   opacity: 0.35;
   -webkit-mask: var(--mark-rule) center / 100% 100% no-repeat;
   mask: var(--mark-rule) center / 100% 100% no-repeat;
+}
+
+/* ---------- Motion ----------
+ * Quiet by default. Dialogs are laid down like a sheet of paper (a short settle
+ * from above, no zoom); the one signature move is the pencil drawing a mark. */
+.paper-sheet {
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+.paper-sheet--away {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+@keyframes paper-settle {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes quiet-fade {
+  from {
+    opacity: 0;
+  }
+}
+.paper-sheet-in {
+  animation: paper-settle 180ms cubic-bezier(0.25, 0.8, 0.3, 1) both;
+}
+.backdrop-in {
+  animation: quiet-fade 180ms ease-out both;
+}
+.fade-in-quick {
+  animation: quiet-fade 120ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-sheet {
+    transition: opacity 120ms linear;
+  }
+  .paper-sheet--away {
+    transform: none;
+  }
+  .paper-sheet-in {
+    animation-name: quiet-fade;
+  }
+}
+
+@property --sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 360deg;
+}
+@keyframes pencil-sweep {
+  from {
+    --sweep: 0deg;
+  }
+  to {
+    --sweep: 360deg;
+  }
+}
+@keyframes underline-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pencil-choice::before,
+  .section-label > span::after,
+  .guide-step-enter-forward,
+  .guide-step-exit-forward,
+  .guide-step-enter-back,
+  .guide-step-exit-back {
+    animation: none !important;
+  }
+}
+
+/* Finishing a book: a pencil line strikes through the title, then the row
+ * fades and folds away. Only shown while .reading-row--finished is set. */
+.pencil-strike {
+  position: relative;
+}
+.reading-row--finished .pencil-strike::after {
+  content: '';
+  position: absolute;
+  left: -0.2rem;
+  right: -0.3rem;
+  top: 52%;
+  height: 7px;
+  margin-top: -3px;
+  background: var(--color-accent);
+  -webkit-mask: var(--mark-underline) left / 100% 100% no-repeat;
+  mask: var(--mark-underline) left / 100% 100% no-repeat;
+  animation: underline-draw 420ms 220ms cubic-bezier(0.5, 0.1, 0.3, 1) both;
+}
+.reading-row--finished {
+  overflow: hidden;
+  pointer-events: none;
+  animation: finished-leave 520ms 820ms ease-in forwards;
+}
+@keyframes finished-leave {
+  from {
+    opacity: 1;
+    max-height: 14rem;
+  }
+  to {
+    opacity: 0;
+    max-height: 0;
+    margin-top: 0;
+  }
+}
+
+/* Library: a note pencilled in the margin above the shelf. The circle stays
+ * inside the count's own box so the page edge never clips it. */
+.margin-note-ring {
+  inset: -0.2em 0;
+  width: 100%;
+  height: calc(100% + 0.4em);
+}
+.margin-note-ring path {
+  /* Already pencilled in when the page opens, like the heading underlines */
+  animation: none;
+  stroke-width: 1.5;
+  /* The oval is stretched around one digit; keep its line even all round */
+  vector-effect: non-scaling-stroke;
+}
+
+/* Settings: a dab of each palette's ink */
+.palette-swatch {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text-primary) 12%, transparent);
 }

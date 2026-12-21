@@ -1,0 +1,121 @@
+/* Palettes: paper, ink and accent sets a reader can pick in Settings.
+ * Oxblood is the default and lives in index.css; the others set a few base
+ * colors here and one shared mapping turns them into the app's tokens. */
+
+/* Ink blue */
+:root[data-palette='ink'] {
+  --p-bg: #edefea;
+  --p-surf: #f8f9f5;
+  --p-text: #1e2329;
+  --p-pencil: #5f6670;
+  --p-border: #d3d7d1;
+  --p-acc: #2e4c7f;
+}
+:root.dark[data-palette='ink'] {
+  --p-bg: #151a21;
+  --p-surf: #1d232c;
+  --p-text: #e3e7ed;
+  --p-pencil: #9aa3af;
+  --p-border: #2d3541;
+  --p-acc: #93aedb;
+}
+
+/* Bottle green */
+:root[data-palette='green'] {
+  --p-bg: #ecede3;
+  --p-surf: #f7f8f0;
+  --p-text: #1f2520;
+  --p-pencil: #5d6559;
+  --p-border: #d3d6c6;
+  --p-acc: #2f5e4b;
+}
+:root.dark[data-palette='green'] {
+  --p-bg: #131915;
+  --p-surf: #1b221d;
+  --p-text: #e2e8e1;
+  --p-pencil: #96a399;
+  --p-border: #2b3530;
+  --p-acc: #8dc2a6;
+}
+
+/* Sepia */
+:root[data-palette='sepia'] {
+  --p-bg: #f2e8d4;
+  --p-surf: #faf3e4;
+  --p-text: #2a2117;
+  --p-pencil: #6e5e48;
+  --p-border: #e0d1b3;
+  --p-acc: #8a5218;
+}
+:root.dark[data-palette='sepia'] {
+  --p-bg: #1c1610;
+  --p-surf: #261e15;
+  --p-text: #efe3ce;
+  --p-pencil: #ae9c81;
+  --p-border: #3c3022;
+  --p-acc: #e2ab6c;
+}
+
+/* Plum */
+:root[data-palette='plum'] {
+  --p-bg: #f1ebeb;
+  --p-surf: #faf6f5;
+  --p-text: #261e22;
+  --p-pencil: #6a5d63;
+  --p-border: #ddd0d2;
+  --p-acc: #6b3a5e;
+}
+:root.dark[data-palette='plum'] {
+  --p-bg: #1a1519;
+  --p-surf: #241d22;
+  --p-text: #ece2e7;
+  --p-pencil: #a898a1;
+  --p-border: #382d34;
+  --p-acc: #cb9cc0;
+}
+
+/* Graphite */
+:root[data-palette='graphite'] {
+  --p-bg: #f0efeb;
+  --p-surf: #fafaf7;
+  --p-text: #1f1e1c;
+  --p-pencil: #66635d;
+  --p-border: #d8d6cf;
+  --p-acc: #3a3530;
+}
+:root.dark[data-palette='graphite'] {
+  --p-bg: #171716;
+  --p-surf: #20201e;
+  --p-text: #e6e4df;
+  --p-pencil: #9e9b94;
+  --p-border: #31302d;
+  --p-acc: #dcd2c4;
+}
+
+:root[data-palette] {
+  --color-app-bg: var(--p-bg);
+  --color-surface: var(--p-surf);
+  --color-surface-elevated: var(--p-surf);
+  --color-surface-alt: color-mix(in srgb, var(--p-text) 8%, var(--p-bg));
+  --color-tile: color-mix(in srgb, var(--p-surf) 55%, var(--p-bg));
+  --color-subtle-hover: color-mix(in srgb, var(--p-text) 6%, var(--p-bg));
+  --color-chip-bg: color-mix(in srgb, var(--p-text) 7%, transparent);
+  --color-text-primary: var(--p-text);
+  --color-text-secondary: color-mix(in srgb, var(--p-text) 62%, var(--p-pencil));
+  --color-text-tertiary: var(--p-pencil);
+  --color-text-inverse: var(--p-surf);
+  --color-border-subtle: var(--p-border);
+  --color-border-strong: color-mix(in srgb, var(--p-border) 82%, var(--p-text));
+  --color-border-contrast: var(--p-text);
+  --pencil: var(--p-pencil);
+  --color-accent: var(--p-acc);
+  --color-accent-contrast: var(--p-surf);
+}
+:root.dark[data-palette] {
+  --color-surface-elevated: color-mix(in srgb, var(--p-surf) 85%, var(--p-text) 3%);
+  --color-tile: var(--p-surf);
+  --color-text-secondary: color-mix(in srgb, var(--p-text) 80%, var(--p-pencil));
+  --color-text-inverse: var(--p-bg);
+  --color-border-strong: color-mix(in srgb, var(--p-border) 80%, var(--p-text));
+  --color-accent-contrast: var(--p-bg);
+}

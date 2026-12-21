@@ -27,13 +27,10 @@ export default function MobileTabBar() {
   const isCompact = isMobile && !isVisible;
   const dims = isCompact ? COMPACT : EXPANDED;
 
-  const springExpand: Transition = prefersReducedMotion
+  // Calm ease-out, no overshoot: the bar settles like paper rather than bouncing.
+  const easeBar: Transition = prefersReducedMotion
     ? { duration: 0 }
-    : { type: 'spring', damping: 22, stiffness: 280, mass: 0.8 };
-
-  const springLabel: Transition = prefersReducedMotion
-    ? { duration: 0 }
-    : { type: 'spring', damping: 18, stiffness: 240, mass: 0.6 };
+    : { type: 'tween', duration: 0.22, ease: [0.25, 0.8, 0.3, 1] };
 
   return (
     <div
@@ -44,7 +41,7 @@ export default function MobileTabBar() {
         className="w-max"
         initial={false}
         animate={{ y: isCompact ? 4 : -4 }}
-        transition={springExpand}
+        transition={easeBar}
         aria-label="Primary navigation"
       >
         <LayoutGroup id="mobile-tab-bar">
@@ -58,7 +55,7 @@ export default function MobileTabBar() {
               paddingTop: dims.paddingY,
               paddingBottom: dims.paddingY,
             }}
-            transition={springExpand}
+            transition={easeBar}
           >
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -87,7 +84,7 @@ export default function MobileTabBar() {
                         paddingLeft: 8,
                         paddingRight: 8,
                       }}
-                      transition={springExpand}
+                      transition={easeBar}
                     >
                       {isActive ? (
                         <DrawnOval className="-inset-x-[3px] -inset-y-px h-[calc(100%+2px)] w-[calc(100%+6px)]" />
@@ -101,13 +98,13 @@ export default function MobileTabBar() {
                           }`}
                           initial={false}
                           animate={{ opacity: 1 }}
-                          transition={springExpand}
+                          transition={easeBar}
                         >
                           <motion.span
                             className="flex items-center justify-center shrink-0"
                             initial={false}
-                            animate={{ scale: isCompact ? 1.05 : 1 }}
-                            transition={springExpand}
+                            animate={{ scale: 1 }}
+                            transition={easeBar}
                           >
                             <Icon className="h-5 w-5" aria-hidden />
                           </motion.span>
@@ -119,9 +116,8 @@ export default function MobileTabBar() {
                               opacity: isCompact ? 0 : 1,
                               height: isCompact ? 0 : 14,
                               marginTop: isCompact ? 0 : 4,
-                              scaleY: isCompact ? 0.5 : 1,
                             }}
-                            transition={springLabel}
+                            transition={easeBar}
                             style={{
                               fontSize: '11px',
                               transformOrigin: 'top center',

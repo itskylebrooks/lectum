@@ -10,13 +10,12 @@ import {
   StatsIcon,
 } from '@/shared/components/icons/DrawnIcons';
 import { useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 
 export default function AppHeader() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const openCreate = useBookUiStore((state) => state.openCreate);
   const location = useLocation();
-  const navigate = useNavigate();
   const navItems = [
     { to: '/library', label: 'Library', Icon: LibraryIcon, end: false },
     { to: '/', label: 'Home', Icon: HomeIcon, end: true },
@@ -38,7 +37,7 @@ export default function AppHeader() {
           </Link>
         </div>
 
-        <nav className="hidden sm:flex absolute left-1/2 -translate-x-1/2 z-10">
+        <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 z-10">
           <ul className="flex items-center gap-3">
             {navItems.map(({ to, label, Icon, end }) => (
               <li key={to}>
@@ -91,13 +90,7 @@ export default function AppHeader() {
 
       <MobileTabBar />
 
-      <SettingsModal
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        onManageSync={() => {
-          if (location.pathname !== '/sync') navigate('/sync');
-        }}
-      />
+      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </>
   );
 }

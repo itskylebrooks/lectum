@@ -47,11 +47,11 @@ export default function FinishBookModal({ open, book, onClose, onSave }: FinishB
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[95] flex items-center justify-center bg-overlay p-4 backdrop-blur-sm"
+      className="backdrop-in fixed inset-0 z-[95] flex items-center justify-center bg-overlay p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[24rem] rounded-2xl border border-subtle bg-surface-elevated p-6 shadow-elevated"
+        className="paper-sheet-in w-full max-w-[24rem] rounded-2xl border border-subtle bg-surface-elevated p-6 shadow-elevated"
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"

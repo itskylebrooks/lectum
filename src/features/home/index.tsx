@@ -16,10 +16,25 @@ export default function Home() {
   const startBook = useBookStore((state) => state.startBook);
   const reopenBook = useBookStore((state) => state.reopenBook);
   const openDelete = useBookUiStore((state) => state.openDelete);
+  const justFinished = useBookUiStore((state) => state.justFinished);
 
   const [selectedBook, setSelectedBook] = useState<string | null>(null);
 
   const readingBooks = selectReadingBooks(books);
+  // A book just finished stays for a moment, struck through in pencil, then leaves.
+  const leaving =
+    justFinished && !readingBooks.some((book) => book.id === justFinished.book.id)
+      ? justFinished
+      : null;
+  const readingRows: Array<{ book: BookWithThumbnail; finishing: boolean }> = readingBooks.map(
+    (book) => ({ book, finishing: false }),
+  );
+  if (leaving) {
+    readingRows.splice(Math.min(leaving.index, readingRows.length), 0, {
+      book: leaving.book,
+      finishing: true,
+    });
+  }
   const nextBooks = selectNextBooks(books);
   const selectedBookData = books.find((b) => b.id === selectedBook) ?? null;
 
@@ -30,16 +45,17 @@ export default function Home() {
           <span>Reading now</span>
         </h2>
 
-        {readingBooks.length === 0 ? (
+        {readingRows.length === 0 ? (
           <p className="empty-note">
             Nothing open right now. Start something from Up next, or add a book with the plus.
           </p>
         ) : (
           <ul className="mx-auto mt-5 max-w-[46rem] space-y-6">
-            {readingBooks.map((book) => (
+            {readingRows.map(({ book, finishing }) => (
               <ReadingRow
                 key={book.id}
                 book={book}
+                finishing={finishing}
                 onOpen={() => setSelectedBook(book.id)}
                 onFinish={() => openFinish(book.id)}
               />
@@ -113,15 +129,20 @@ export default function Home() {
 
 function ReadingRow({
   book,
+  finishing = false,
   onOpen,
   onFinish,
 }: {
   book: BookWithThumbnail;
+  finishing?: boolean;
   onOpen: () => void;
   onFinish: () => void;
 }) {
   return (
-    <li className="flex items-center gap-5">
+    <li
+      className={`flex items-center gap-5 ${finishing ? 'reading-row--finished' : ''}`}
+      aria-hidden={finishing || undefined}
+    >
       <button
         type="button"
         onClick={onOpen}
@@ -139,7 +160,7 @@ function ReadingRow({
       <div className="min-w-0 flex-1">
         <button type="button" onClick={onOpen} className="block max-w-full text-left">
           <span className="font-display block text-2xl font-semibold leading-tight text-strong lg:text-[1.75rem]">
-            {book.title}
+            <span className="pencil-strike">{book.title}</span>
           </span>
           <span className="mt-1 block text-sm text-muted">
             {book.author}

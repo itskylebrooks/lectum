@@ -14,6 +14,7 @@ import type {
   LibrarySort,
 } from '@/shared/types';
 import { selectFinishedBooks, sortFinishedBooks } from '@/shared/utils/stats';
+import DrawnOval from '@/shared/components/icons/DrawnOval';
 import { useMemo, useState } from 'react';
 
 const sortOptions: Array<DropdownSelectOption<LibrarySort>> = [
@@ -96,6 +97,13 @@ export default function LibraryPage() {
     (value) => value !== 'all',
   ).length;
   const selectedBookData = books.find((b) => b.id === selectedBook) ?? null;
+  const latestTitle = useMemo(() => {
+    let latest: FinishedBook | null = null;
+    for (const book of filteredBooks) {
+      if (!latest || book.dateFinished > latest.dateFinished) latest = book;
+    }
+    return latest?.title ?? null;
+  }, [filteredBooks]);
 
   function resetFilters() {
     setRatingFilter('all');
@@ -106,11 +114,12 @@ export default function LibraryPage() {
   return (
     <div className="library-page mt-4">
       <div className="flex items-center gap-2">
-        <p className="font-display min-w-0 flex-1 truncate text-[0.95rem] italic text-muted">
-          {activeFilterCount > 0
-            ? `${filteredBooks.length} of ${finishedCount} books`
-            : `${finishedCount} ${finishedCount === 1 ? 'book' : 'books'} finished`}
-        </p>
+        <MarginNote
+          shown={filteredBooks.length}
+          total={finishedCount}
+          filtered={activeFilterCount > 0}
+          latest={latestTitle}
+        />
         <button
           type="button"
           onClick={() => setFiltersOpen((current) => !current)}
@@ -134,37 +143,43 @@ export default function LibraryPage() {
         />
       </div>
 
-      {filtersOpen ? (
-        <div id="library-filters" className="filter-panel mt-3">
-          <FilterRow
-            label="Rating"
-            value={ratingFilter}
-            options={ratingOptions}
-            onChange={setRatingFilter}
-          />
-          <FilterRow
-            label="Format"
-            value={formatFilter}
-            options={formatOptions}
-            onChange={setFormatFilter}
-          />
-          <FilterRow
-            label="Kind"
-            value={categoryFilter}
-            options={categoryOptions}
-            onChange={setCategoryFilter}
-          />
-          {activeFilterCount > 0 ? (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="mt-1 h-10 text-sm text-accent underline decoration-dotted underline-offset-4"
-            >
-              Clear filters
-            </button>
-          ) : null}
+      <div
+        id="library-filters"
+        className={`filter-collapse ${filtersOpen ? 'filter-collapse--open' : ''}`}
+        aria-hidden={!filtersOpen}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="filter-panel mt-3">
+            <FilterRow
+              label="Rating"
+              value={ratingFilter}
+              options={ratingOptions}
+              onChange={setRatingFilter}
+            />
+            <FilterRow
+              label="Format"
+              value={formatFilter}
+              options={formatOptions}
+              onChange={setFormatFilter}
+            />
+            <FilterRow
+              label="Kind"
+              value={categoryFilter}
+              options={categoryOptions}
+              onChange={setCategoryFilter}
+            />
+            {activeFilterCount > 0 ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="mt-1 h-10 text-sm text-accent underline decoration-dotted underline-offset-4"
+              >
+                Clear filters
+              </button>
+            ) : null}
+          </div>
         </div>
-      ) : null}
+      </div>
 
       {filteredBooks.length === 0 ? (
         <p className="empty-note !mx-0 mt-8">
@@ -244,5 +259,47 @@ function FilterRow<T extends string>({
         ))}
       </div>
     </div>
+  );
+}
+
+/** A note in the margin: the count circled in pencil, and the latest book. */
+function MarginNote({
+  shown,
+  total,
+  filtered,
+  latest,
+}: {
+  shown: number;
+  total: number;
+  filtered: boolean;
+  latest: string | null;
+}) {
+  if (total === 0) return <div className="min-w-0 flex-1" />;
+
+  const noun = (filtered ? total : shown) === 1 ? 'book' : 'books';
+  const tail = filtered
+    ? shown === 0
+      ? 'none match'
+      : latest
+        ? 'most recently'
+        : null
+    : latest
+      ? 'most recently'
+      : null;
+
+  return (
+    <p className="margin-note font-display min-w-0 flex-1 text-[1.1rem] italic leading-snug text-strong">
+      <span className="relative mr-1 inline-block px-2.5 not-italic">
+        <span className="font-semibold text-accent">{shown}</span>
+        <DrawnOval key={shown} className="margin-note-ring" />
+      </span>{' '}
+      {filtered ? `of ${total} ${noun}` : `${noun} so far`}
+      {tail ? (
+        <>
+          <span className="text-muted">, {tail}</span>
+          {tail === 'most recently' && latest ? <> {latest}</> : null}
+        </>
+      ) : null}
+    </p>
   );
 }

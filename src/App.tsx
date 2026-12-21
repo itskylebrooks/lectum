@@ -1,7 +1,6 @@
 import Home from '@/features/home';
 import LibraryPage from '@/features/library';
 import StatsPage from '@/features/stats';
-import SyncPage from '@/features/sync';
 import { createPageMotion } from '@/shared/animations';
 import BookEditorModal from '@/shared/components/books/BookEditorModal';
 import FinishBookModal from '@/shared/components/books/FinishBookModal';
@@ -9,6 +8,7 @@ import AppHeader from '@/shared/components/headers/AppHeader';
 import ConfirmModal from '@/shared/components/modals/ConfirmModal';
 import { useBookUiStore } from '@/shared/store/bookUi';
 import { useBookStore } from '@/shared/store/books';
+import { selectReadingBooks } from '@/shared/utils/stats';
 import type { TargetAndTransition, Transition } from 'framer-motion';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import React, { useEffect } from 'react';
@@ -55,6 +55,7 @@ export default function App() {
   const closeEditor = useBookUiStore((state) => state.closeEditor);
   const finishBookId = useBookUiStore((state) => state.finishBookId);
   const closeFinish = useBookUiStore((state) => state.closeFinish);
+  const markJustFinished = useBookUiStore((state) => state.markJustFinished);
   const deleteBookId = useBookUiStore((state) => state.deleteBookId);
   const closeDelete = useBookUiStore((state) => state.closeDelete);
   const shouldReduceMotion = useReducedMotion();
@@ -144,18 +145,6 @@ export default function App() {
                 </Page>
               }
             />
-            <Route
-              path="/sync"
-              element={
-                <Page
-                  initial={baseMotion.initial}
-                  animate={baseMotion.animate}
-                  transition={baseMotion.transition}
-                >
-                  <SyncPage />
-                </Page>
-              }
-            />
           </Routes>
         </AnimatePresence>
       </main>
@@ -178,9 +167,15 @@ export default function App() {
         open={Boolean(finishingBook)}
         book={finishingBook}
         onClose={closeFinish}
-        onSave={(values) =>
-          finishingBook ? finishBook(finishingBook.id, values) : Promise.resolve()
-        }
+        onSave={async (values) => {
+          if (!finishingBook) return;
+          const wasReading = finishingBook.isReading;
+          const index = selectReadingBooks(books).findIndex((book) => book.id === finishingBook.id);
+          await finishBook(finishingBook.id, values);
+          if (wasReading && !shouldReduceMotion) {
+            markJustFinished({ book: finishingBook, index: Math.max(0, index) });
+          }
+        }}
       />
 
       <ConfirmModal

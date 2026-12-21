@@ -96,7 +96,7 @@ export default function ConfirmModal({
     >
       <div className="flex-[4] min-h-[40px] pointer-events-none" />
       <div
-        className={`relative w-full max-w-sm rounded-2xl border border-subtle p-6 shadow-elevated transition-all duration-200 ${closing || entering ? 'opacity-0 scale-[0.95] translate-y-1' : 'opacity-100 scale-100 translate-y-0'} bg-surface-elevated`}
+        className={`relative w-full max-w-sm rounded-2xl border border-subtle p-6 shadow-elevated paper-sheet ${closing || entering ? 'paper-sheet--away' : ''} bg-surface-elevated`}
         onClick={(e) => {
           e.stopPropagation();
         }}

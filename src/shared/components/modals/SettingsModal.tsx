@@ -4,6 +4,7 @@ import { usePWA } from '@/shared/hooks/usePWA';
 import { useBookStore } from '@/shared/store/books';
 import { useBookUiStore } from '@/shared/store/bookUi';
 import { usePreferencesStore } from '@/shared/store/preferences';
+import { DEFAULT_PALETTE, PALETTES, usePaletteStore } from '@/shared/store/palette';
 import useThemeStore from '@/shared/store/theme';
 import {
   buildExportPayload,
@@ -15,12 +16,11 @@ import {
   DownloadIcon,
   EraserIcon,
   ExternalLinkIcon,
-  LinkedinIcon,
+  GithubIcon,
   MonitorIcon,
   MoonIcon,
   ShareIcon,
   SunIcon,
-  SyncIcon,
   UploadIcon,
   CheckIcon,
 } from '@/shared/components/icons/DrawnIcons';
@@ -30,12 +30,11 @@ import { createPortal } from 'react-dom';
 interface SettingsModalProps {
   open: boolean;
   onClose: () => void;
-  onManageSync?: () => void;
 }
 
 const APP_VERSION = __APP_VERSION__;
 
-export default function SettingsModal({ open, onClose, onManageSync }: SettingsModalProps) {
+export default function SettingsModal({ open, onClose }: SettingsModalProps) {
   const [visible, setVisible] = useState(open);
   const [closing, setClosing] = useState(false);
   const [entering, setEntering] = useState(false);
@@ -57,6 +56,9 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
   const setDateFormat = usePreferencesStore((state) => state.setDateFormat);
   const mode = useThemeStore((state) => state.mode);
   const setMode = useThemeStore((state) => state.setMode);
+  const theme = useThemeStore((state) => state.theme);
+  const palette = usePaletteStore((state) => state.palette);
+  const setPalette = usePaletteStore((state) => state.setPalette);
   const isSystemTheme = mode === 'system';
   const { isInstalled, canInstall, install } = usePWA();
 
@@ -240,24 +242,13 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
     fileRef.current?.click();
   }
 
-  function handleManageSync() {
-    if (!onManageSync) {
-      showStatus('Sync', 'Sync is planned for a later Lectum release.');
-      return;
-    }
-
-    beginClose();
-    window.setTimeout(() => {
-      onManageSync();
-    }, 300);
-  }
-
   async function handleEraseData() {
     try {
       await useBookStore.getState().resetToStarterBooks();
       useBookUiStore.getState().reset();
       usePreferencesStore.getState().setDateFormat('DMY');
       useThemeStore.getState().setMode('system');
+      usePaletteStore.getState().setPalette(DEFAULT_PALETTE);
       localStorage.removeItem(STORAGE_KEYS.PREFERENCES);
       localStorage.removeItem(STORAGE_KEYS.THEME_STORE);
       localStorage.removeItem(STORAGE_KEYS.THEME_MODE);
@@ -291,7 +282,7 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
     >
       <div className="flex-[4] min-h-[40px] pointer-events-none" />
       <div
-        className={`relative w-full max-w-sm overflow-y-auto rounded-2xl border border-subtle bg-surface-elevated px-6 pt-5 shadow-elevated transition-all duration-200 ${closing || entering ? 'opacity-0 scale-[0.95] translate-y-1' : 'opacity-100 scale-100 translate-y-0'}`}
+        className={`relative w-full max-w-sm overflow-y-auto rounded-2xl border border-subtle bg-surface-elevated px-6 pt-5 shadow-elevated paper-sheet ${closing || entering ? 'paper-sheet--away' : ''}`}
         style={{
           WebkitOverflowScrolling: 'touch',
           paddingBottom: 'max(env(safe-area-inset-bottom), 16px)',
@@ -359,6 +350,37 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
           </div>
 
           <div className="settings-row">
+            <span id="settings-palette" className="settings-row-label">
+              Palette
+            </span>
+            <div
+              className="grid shrink-0 grid-cols-6 max-[359px]:grid-cols-3"
+              role="radiogroup"
+              aria-labelledby="settings-palette"
+            >
+              {PALETTES.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={palette === option.id}
+                  aria-label={option.name}
+                  title={option.name}
+                  onClick={() => setPalette(option.id)}
+                  className="pencil-choice grid h-9 w-9 shrink-0 place-items-center rounded-full"
+                >
+                  <span
+                    className="palette-swatch"
+                    style={{
+                      backgroundColor: option.ink[theme === 'dark' ? 1 : 0],
+                    }}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="settings-row">
             <span id="settings-date" className="settings-row-label">
               Dates
             </span>
@@ -411,15 +433,6 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
                 title="Export to a file"
               >
                 <UploadIcon className="h-[18px] w-[18px]" />
-              </button>
-              <button
-                type="button"
-                onClick={handleManageSync}
-                className={iconButton}
-                aria-label="Sync between devices"
-                title="Sync between devices"
-              >
-                <SyncIcon className="h-[18px] w-[18px]" />
               </button>
             </div>
             <input
@@ -476,13 +489,14 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
 
         <footer className="mt-5 flex items-center justify-between gap-3 text-xs text-muted">
           <a
-            href="https://www.linkedin.com/in/itskylebrooks/"
+            href="https://github.com/itskylebrooks/lectum"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Kyle Brooks on LinkedIn"
+            aria-label="Lectum on GitHub"
+            title="Source on GitHub"
             className="grid h-10 w-10 place-items-center transition hover:text-strong"
           >
-            <LinkedinIcon className="h-[18px] w-[18px]" />
+            <GithubIcon className="h-[18px] w-[18px]" />
           </a>
           <div className="text-center">
             <div className="font-display text-sm text-strong">
@@ -490,7 +504,7 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
             </div>
             <div className="mt-0.5 flex items-center justify-center gap-3 whitespace-nowrap">
               <a
-                href="https://lectum.brooks.tools/imprint"
+                href="https://kylebrooks.me/imprint"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline decoration-dotted underline-offset-2 hover:text-strong"
@@ -498,7 +512,7 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
                 Imprint
               </a>
               <a
-                href="https://lectum.brooks.tools/privacy"
+                href="https://kylebrooks.me/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline decoration-dotted underline-offset-2 hover:text-strong"
@@ -506,7 +520,7 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
                 Privacy
               </a>
               <a
-                href="https://lectum.brooks.tools/license"
+                href="https://kylebrooks.me/license"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline decoration-dotted underline-offset-2 hover:text-strong"
@@ -516,10 +530,11 @@ export default function SettingsModal({ open, onClose, onManageSync }: SettingsM
             </div>
           </div>
           <a
-            href="https://lectum.brooks.tools/"
+            href="https://kylebrooks.me"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Open the Lectum website"
+            aria-label="Kyle Brooks's website"
+            title="kylebrooks.me"
             className="grid h-10 w-10 place-items-center transition hover:text-strong"
           >
             <ExternalLinkIcon className="h-[18px] w-[18px]" />

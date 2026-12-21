@@ -118,7 +118,7 @@ export default function BookDetailsModal({
       onClick={beginClose}
     >
       <div
-        className={`relative max-h-[90vh] w-full max-w-[21rem] overflow-y-auto rounded-2xl border border-subtle bg-surface-elevated shadow-elevated sm:max-w-[23rem] transition-all duration-200 ${closing || entering ? 'opacity-0 scale-[0.95] translate-y-1' : 'opacity-100 scale-100 translate-y-0'}`}
+        className={`relative max-h-[90vh] w-full max-w-[21rem] overflow-y-auto rounded-2xl border border-subtle bg-surface-elevated shadow-elevated sm:max-w-[23rem] paper-sheet ${closing || entering ? 'paper-sheet--away' : ''}`}
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
