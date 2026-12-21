@@ -1,6 +1,6 @@
 // Generated: the Paper & Pencil icon set. Each stroke is bent slightly, as if drawn
-// by hand, so the icons match the pencil marks used across the app. Same props as
-// lucide-react icons where the app uses them (className, size, strokeWidth, aria-*).
+// by hand, so the icons match the pencil marks used across the app. They take the
+// usual icon props: className, size, strokeWidth and aria-*.
 import type { ReactElement, SVGProps } from 'react';
 
 export type DrawnIconProps = Omit<SVGProps<SVGSVGElement>, 'children'> & {
